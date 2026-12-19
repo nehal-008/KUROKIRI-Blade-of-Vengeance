@@ -1,0 +1,38 @@
+{
+  "actions": [
+    {
+      "type": "letterbox",
+      "ratio": 0.13,
+      "duration": 0.35
+    },
+    {
+      "type": "dialogue",
+      "speaker": "HERMIT TATSUYA",
+      "portrait": "tatsuya",
+      "emotion": "smirk",
+      "side": "right",
+      "voice": "elder",
+      "text": "Magnificent... Your posture did not waver once. Kurokawa's alleys await below. Dismantle Kurogane's captains one by one."
+    },
+    {
+      "type": "dialogue",
+      "speaker": "KENJI",
+      "portrait": "kenji",
+      "emotion": "calm",
+      "side": "left",
+      "voice": "hero",
+      "text": "I will not dishonor Father's name\u2014or your lessons. Farewell, Master."
+    },
+    {
+      "type": "fade",
+      "alpha": 1.0,
+      "color": [
+        0,
+        0,
+        0
+      ],
+      "duration": 0.7,
+      "wait": true
+    }
+  ]
+}

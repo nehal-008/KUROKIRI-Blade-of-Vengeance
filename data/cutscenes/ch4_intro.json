@@ -1,0 +1,65 @@
+{
+  "actions": [
+    {
+      "type": "fade",
+      "alpha": 1.0,
+      "color": [
+        0,
+        0,
+        0
+      ],
+      "duration": 0.01
+    },
+    {
+      "type": "letterbox",
+      "ratio": 0.13,
+      "duration": 0.01
+    },
+    {
+      "type": "audio",
+      "music": "assets/audio/bgm_dojo.wav",
+      "ambient": "assets/audio/sfx_rain.wav"
+    },
+    {
+      "type": "parallel",
+      "actions": [
+        {
+          "type": "fade",
+          "alpha": 0.0,
+          "color": [
+            0,
+            0,
+            0
+          ],
+          "duration": 0.8
+        },
+        {
+          "type": "title_card",
+          "title": "CHAPTER IV",
+          "subtitle": "BAMBOO FOG RAVINE",
+          "duration": 2.2
+        }
+      ]
+    },
+    {
+      "type": "weather",
+      "rain": 0.45,
+      "sakura": 0.55
+    },
+    {
+      "type": "dialogue",
+      "speaker": "KENJI",
+      "portrait": "kenji",
+      "emotion": "calm",
+      "side": "left",
+      "voice": "hero",
+      "text": "Armored O-Yoroi brutes guard the mountain bridges. Their RED-GLINT slams cannot be parried\u2014dodge through with Shift/V and strike back!"
+    },
+    {
+      "type": "letterbox",
+      "ratio": 0.0,
+      "duration": 0.35,
+      "wait": true
+    }
+  ]
+}

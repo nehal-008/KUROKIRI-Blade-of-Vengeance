@@ -1,0 +1,38 @@
+{
+  "actions": [
+    {
+      "type": "letterbox",
+      "ratio": 0.13,
+      "duration": 0.35
+    },
+    {
+      "type": "dialogue",
+      "speaker": "KAGERO HAYATE",
+      "portrait": "kagero",
+      "emotion": "injured",
+      "side": "right",
+      "voice": "boss",
+      "text": "To parry even my blades in mid-blink... Cross the Bamboo Fog Ravine if you dare\u2014Kuma Bo crushes all challengers."
+    },
+    {
+      "type": "dialogue",
+      "speaker": "KENJI",
+      "portrait": "kenji",
+      "emotion": "calm",
+      "side": "left",
+      "voice": "hero",
+      "text": "No brute stands between me and the Corrupted Dojo."
+    },
+    {
+      "type": "fade",
+      "alpha": 1.0,
+      "color": [
+        0,
+        0,
+        0
+      ],
+      "duration": 0.7,
+      "wait": true
+    }
+  ]
+}

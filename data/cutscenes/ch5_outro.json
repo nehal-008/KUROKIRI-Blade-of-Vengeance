@@ -1,0 +1,38 @@
+{
+  "actions": [
+    {
+      "type": "letterbox",
+      "ratio": 0.13,
+      "duration": 0.35
+    },
+    {
+      "type": "dialogue",
+      "speaker": "SENSEI DAICHI",
+      "portrait": "daichi",
+      "emotion": "injured",
+      "side": "right",
+      "voice": "elder",
+      "text": "Heh... That stillness... Master Renjiro lives in your stance. Storm the Outer Fortress... end what I could not."
+    },
+    {
+      "type": "dialogue",
+      "speaker": "KENJI",
+      "portrait": "kenji",
+      "emotion": "calm",
+      "side": "left",
+      "voice": "hero",
+      "text": "Rest in peace, senior brother. Your blade is finally free."
+    },
+    {
+      "type": "fade",
+      "alpha": 1.0,
+      "color": [
+        0,
+        0,
+        0
+      ],
+      "duration": 0.7,
+      "wait": true
+    }
+  ]
+}

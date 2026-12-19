@@ -1,0 +1,66 @@
+{
+  "actions": [
+    {
+      "type": "letterbox",
+      "ratio": 0.15,
+      "duration": 0.4,
+      "wait": true
+    },
+    {
+      "type": "audio",
+      "music": "assets/audio/bgm_boss.wav",
+      "sfx": "assets/audio/sfx_unsheathe.wav"
+    },
+    {
+      "type": "camera_pan",
+      "target": "boss_kurogane",
+      "duration": 0.9
+    },
+    {
+      "type": "camera_zoom",
+      "zoom": 1.32,
+      "duration": 0.65,
+      "wait": false
+    },
+    {
+      "type": "weather",
+      "lightning": true
+    },
+    {
+      "type": "dialogue",
+      "speaker": "LORD KUROGANE",
+      "portrait": "kurogane",
+      "emotion": "smirk",
+      "side": "right",
+      "voice": "boss",
+      "text": "Welcome, son of Renjiro. You carved through all seven of my captains\u2014now face the storm that built this empire!"
+    },
+    {
+      "type": "dialogue",
+      "speaker": "KENJI",
+      "portrait": "kenji",
+      "emotion": "angry",
+      "side": "left",
+      "voice": "hero",
+      "text": "You murdered my father in fire and rain. Tonight, your syndicate burns with you!"
+    },
+    {
+      "type": "play_anim",
+      "actor": "player",
+      "anim": "iaijutsu_charge",
+      "duration": 0.25,
+      "wait": false
+    },
+    {
+      "type": "camera_follow",
+      "zoom": 1.0,
+      "duration": 0.4
+    },
+    {
+      "type": "letterbox",
+      "ratio": 0.0,
+      "duration": 0.35,
+      "wait": true
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "actions": [
+    {
+      "type": "letterbox",
+      "ratio": 0.13,
+      "duration": 0.35
+    },
+    {
+      "type": "dialogue",
+      "speaker": "TETSUO ODA",
+      "portrait": "tetsuo",
+      "emotion": "injured",
+      "side": "right",
+      "voice": "boss",
+      "text": "Impossible... the gate warden falls... Only Lady Akane's Pagoda Guard stands before Lord Kurogane..."
+    },
+    {
+      "type": "dialogue",
+      "speaker": "KENJI",
+      "portrait": "kenji",
+      "emotion": "calm",
+      "side": "left",
+      "voice": "hero",
+      "text": "Every wall is falling tonight."
+    },
+    {
+      "type": "fade",
+      "alpha": 1.0,
+      "color": [
+        0,
+        0,
+        0
+      ],
+      "duration": 0.7,
+      "wait": true
+    }
+  ]
+}

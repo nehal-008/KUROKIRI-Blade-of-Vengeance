@@ -1,0 +1,113 @@
+{
+  "actions": [
+    {
+      "type": "fade",
+      "alpha": 1.0,
+      "color": [
+        0,
+        0,
+        0
+      ],
+      "duration": 0.01,
+      "wait": true
+    },
+    {
+      "type": "letterbox",
+      "ratio": 0.14,
+      "duration": 0.01,
+      "wait": true
+    },
+    {
+      "type": "audio",
+      "music": "assets/audio/bgm_flashback.wav",
+      "ambient": "assets/audio/sfx_rain.wav"
+    },
+    {
+      "type": "parallel",
+      "actions": [
+        {
+          "type": "fade",
+          "alpha": 0.0,
+          "color": [
+            0,
+            0,
+            0
+          ],
+          "duration": 0.9
+        },
+        {
+          "type": "title_card",
+          "title": "PROLOGUE",
+          "subtitle": "THE NIGHT OF RED RAIN - 12 YEARS AGO",
+          "duration": 2.4
+        }
+      ]
+    },
+    {
+      "type": "camera_pan",
+      "target": "renjiro",
+      "duration": 0.9
+    },
+    {
+      "type": "camera_zoom",
+      "zoom": 1.25,
+      "duration": 0.55,
+      "wait": false
+    },
+    {
+      "type": "dialogue",
+      "speaker": "MASTER RENJIRO",
+      "portrait": "renjiro",
+      "emotion": "calm",
+      "side": "right",
+      "voice": "elder",
+      "text": "Hold your wooden blade steady, Kenji. A samurai's strength is born in stillness, never anger."
+    },
+    {
+      "type": "dialogue",
+      "speaker": "YOUNG KENJI",
+      "portrait": "young_kenji",
+      "emotion": "smirk",
+      "side": "left",
+      "voice": "hero",
+      "text": "Yes, Father! One day I will guard this estate beside you!"
+    },
+    {
+      "type": "weather",
+      "rain": 1.0,
+      "ember": 0.8,
+      "lightning": true
+    },
+    {
+      "type": "camera_shake",
+      "trauma": 0.65
+    },
+    {
+      "type": "dialogue",
+      "speaker": "MASTER RENJIRO",
+      "portrait": "renjiro",
+      "emotion": "shocked",
+      "side": "right",
+      "voice": "elder",
+      "text": "The outer gate is burning! Kurogane's syndicate dogs have come! Stay behind me!"
+    },
+    {
+      "type": "move_entity",
+      "actor": "renjiro",
+      "x": 1340,
+      "speed": 120,
+      "wait": true
+    },
+    {
+      "type": "camera_follow",
+      "zoom": 1.0,
+      "duration": 0.45
+    },
+    {
+      "type": "letterbox",
+      "ratio": 0.0,
+      "duration": 0.35,
+      "wait": true
+    }
+  ]
+}

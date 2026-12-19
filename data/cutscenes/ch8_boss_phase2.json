@@ -1,0 +1,50 @@
+{
+  "actions": [
+    {
+      "type": "letterbox",
+      "ratio": 0.13,
+      "duration": 0.25
+    },
+    {
+      "type": "weather",
+      "ember": 1.0,
+      "lightning": true,
+      "tint": [
+        75,
+        10,
+        18,
+        45
+      ]
+    },
+    {
+      "type": "camera_shake",
+      "trauma": 0.75
+    },
+    {
+      "type": "camera_pan",
+      "target": "boss_kurogane",
+      "duration": 0.45
+    },
+    {
+      "type": "dialogue",
+      "speaker": "LORD KUROGANE",
+      "portrait": "kurogane",
+      "emotion": "angry",
+      "side": "right",
+      "voice": "boss",
+      "text": "Enough! Witness the true wrath of Kurogane\u2014crimson storm, sever his soul!",
+      "autoAdvance": 1.5
+    },
+    {
+      "type": "camera_follow",
+      "zoom": 1.0,
+      "duration": 0.3
+    },
+    {
+      "type": "letterbox",
+      "ratio": 0.0,
+      "duration": 0.25,
+      "wait": true
+    }
+  ]
+}

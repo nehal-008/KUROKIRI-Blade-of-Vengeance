@@ -1,0 +1,65 @@
+{
+  "actions": [
+    {
+      "type": "fade",
+      "alpha": 1.0,
+      "color": [
+        0,
+        0,
+        0
+      ],
+      "duration": 0.01
+    },
+    {
+      "type": "letterbox",
+      "ratio": 0.13,
+      "duration": 0.01
+    },
+    {
+      "type": "audio",
+      "music": "assets/audio/bgm_streets.wav",
+      "ambient": "assets/audio/sfx_rain.wav"
+    },
+    {
+      "type": "parallel",
+      "actions": [
+        {
+          "type": "fade",
+          "alpha": 0.0,
+          "color": [
+            0,
+            0,
+            0
+          ],
+          "duration": 0.8
+        },
+        {
+          "type": "title_card",
+          "title": "CHAPTER I",
+          "subtitle": "RAIN-SOAKED BACK ALLEYS",
+          "duration": 2.2
+        }
+      ]
+    },
+    {
+      "type": "weather",
+      "rain": 0.9,
+      "lightning": true
+    },
+    {
+      "type": "dialogue",
+      "speaker": "KENJI",
+      "portrait": "kenji",
+      "emotion": "calm",
+      "side": "left",
+      "voice": "hero",
+      "text": "Kurokawa slums. Foot soldiers patrol these alleys for Goro Sato. Watch for gold glints to deflect their combos, and break guards with Heavy steel."
+    },
+    {
+      "type": "letterbox",
+      "ratio": 0.0,
+      "duration": 0.35,
+      "wait": true
+    }
+  ]
+}

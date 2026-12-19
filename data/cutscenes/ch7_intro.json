@@ -1,0 +1,66 @@
+{
+  "actions": [
+    {
+      "type": "fade",
+      "alpha": 1.0,
+      "color": [
+        0,
+        0,
+        0
+      ],
+      "duration": 0.01
+    },
+    {
+      "type": "letterbox",
+      "ratio": 0.13,
+      "duration": 0.01
+    },
+    {
+      "type": "audio",
+      "music": "assets/audio/bgm_boss.wav",
+      "ambient": "assets/audio/sfx_rain.wav"
+    },
+    {
+      "type": "parallel",
+      "actions": [
+        {
+          "type": "fade",
+          "alpha": 0.0,
+          "color": [
+            0,
+            0,
+            0
+          ],
+          "duration": 0.8
+        },
+        {
+          "type": "title_card",
+          "title": "CHAPTER VII",
+          "subtitle": "TENSHU PAGODA ASCENT",
+          "duration": 2.2
+        }
+      ]
+    },
+    {
+      "type": "weather",
+      "rain": 0.75,
+      "ember": 0.8,
+      "lightning": true
+    },
+    {
+      "type": "dialogue",
+      "speaker": "KENJI",
+      "portrait": "kenji",
+      "emotion": "calm",
+      "side": "left",
+      "voice": "hero",
+      "text": "The high storm ramparts above Kurokawa. Kurogane's elite Scarlet Guard awaits\u2014every parry, kunai, and sword upgrade matters now!"
+    },
+    {
+      "type": "letterbox",
+      "ratio": 0.0,
+      "duration": 0.35,
+      "wait": true
+    }
+  ]
+}

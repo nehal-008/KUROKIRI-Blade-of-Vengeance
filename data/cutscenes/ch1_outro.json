@@ -1,0 +1,38 @@
+{
+  "actions": [
+    {
+      "type": "letterbox",
+      "ratio": 0.13,
+      "duration": 0.35
+    },
+    {
+      "type": "dialogue",
+      "speaker": "GORO SATO",
+      "portrait": "goro",
+      "emotion": "injured",
+      "side": "right",
+      "voice": "boss",
+      "text": "Gah... impossible... You cut right through my iron! Captain Jin at the Canal Docks will sink you in the harbor!"
+    },
+    {
+      "type": "dialogue",
+      "speaker": "KENJI",
+      "portrait": "kenji",
+      "emotion": "calm",
+      "side": "left",
+      "voice": "hero",
+      "text": "Then the Canal Docks are next. Every lieutenant falls tonight."
+    },
+    {
+      "type": "fade",
+      "alpha": 1.0,
+      "color": [
+        0,
+        0,
+        0
+      ],
+      "duration": 0.7,
+      "wait": true
+    }
+  ]
+}

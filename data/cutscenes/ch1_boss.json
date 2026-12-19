@@ -1,0 +1,62 @@
+{
+  "actions": [
+    {
+      "type": "letterbox",
+      "ratio": 0.14,
+      "duration": 0.35,
+      "wait": true
+    },
+    {
+      "type": "audio",
+      "music": "assets/audio/bgm_boss.wav",
+      "sfx": "assets/audio/sfx_unsheathe.wav"
+    },
+    {
+      "type": "camera_pan",
+      "target": "boss_goro",
+      "duration": 0.85
+    },
+    {
+      "type": "camera_zoom",
+      "zoom": 1.28,
+      "duration": 0.55,
+      "wait": false
+    },
+    {
+      "type": "dialogue",
+      "speaker": "GORO SATO",
+      "portrait": "goro",
+      "emotion": "smirk",
+      "side": "right",
+      "voice": "boss",
+      "text": "A stray ronin wandering into my alley with a toothpick? I'll crush your bones to powder!"
+    },
+    {
+      "type": "dialogue",
+      "speaker": "KENJI",
+      "portrait": "kenji",
+      "emotion": "angry",
+      "side": "left",
+      "voice": "hero",
+      "text": "Heavy iron makes slow swings, Goro. Let's test your posture against real steel."
+    },
+    {
+      "type": "play_anim",
+      "actor": "player",
+      "anim": "guard",
+      "duration": 0.25,
+      "wait": false
+    },
+    {
+      "type": "camera_follow",
+      "zoom": 1.0,
+      "duration": 0.4
+    },
+    {
+      "type": "letterbox",
+      "ratio": 0.0,
+      "duration": 0.35,
+      "wait": true
+    }
+  ]
+}

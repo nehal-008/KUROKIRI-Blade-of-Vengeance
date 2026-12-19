@@ -1,0 +1,62 @@
+{
+  "actions": [
+    {
+      "type": "letterbox",
+      "ratio": 0.14,
+      "duration": 0.35,
+      "wait": true
+    },
+    {
+      "type": "audio",
+      "music": "assets/audio/bgm_boss.wav",
+      "sfx": "assets/audio/sfx_unsheathe.wav"
+    },
+    {
+      "type": "camera_pan",
+      "target": "boss_tetsuo",
+      "duration": 0.85
+    },
+    {
+      "type": "camera_zoom",
+      "zoom": 1.28,
+      "duration": 0.55,
+      "wait": false
+    },
+    {
+      "type": "dialogue",
+      "speaker": "TETSUO ODA",
+      "portrait": "tetsuo",
+      "emotion": "angry",
+      "side": "right",
+      "voice": "boss",
+      "text": "No lone ronin breaches these iron gates! My crimson odachi has shattered a hundred blades!"
+    },
+    {
+      "type": "dialogue",
+      "speaker": "KENJI",
+      "portrait": "kenji",
+      "emotion": "angry",
+      "side": "left",
+      "voice": "hero",
+      "text": "Then let yours be the hundred-and-first. Open the gate!"
+    },
+    {
+      "type": "play_anim",
+      "actor": "player",
+      "anim": "guard",
+      "duration": 0.25,
+      "wait": false
+    },
+    {
+      "type": "camera_follow",
+      "zoom": 1.0,
+      "duration": 0.4
+    },
+    {
+      "type": "letterbox",
+      "ratio": 0.0,
+      "duration": 0.35,
+      "wait": true
+    }
+  ]
+}

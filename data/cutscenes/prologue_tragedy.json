@@ -1,0 +1,121 @@
+{
+  "actions": [
+    {
+      "type": "letterbox",
+      "ratio": 0.14,
+      "duration": 0.35,
+      "wait": true
+    },
+    {
+      "type": "audio",
+      "music": "assets/audio/bgm_boss.wav",
+      "sfx": "assets/audio/sfx_unsheathe.wav"
+    },
+    {
+      "type": "camera_pan",
+      "target": "boss_kurogane",
+      "duration": 0.8
+    },
+    {
+      "type": "camera_zoom",
+      "zoom": 1.32,
+      "duration": 0.55,
+      "wait": false
+    },
+    {
+      "type": "dialogue",
+      "speaker": "LORD KUROGANE",
+      "portrait": "kurogane",
+      "emotion": "smirk",
+      "side": "right",
+      "voice": "boss",
+      "text": "Stubborn to the last breath, Renjiro. Refuse the syndicate again, and your house turns to ash."
+    },
+    {
+      "type": "dialogue",
+      "speaker": "MASTER RENJIRO",
+      "portrait": "renjiro",
+      "emotion": "angry",
+      "side": "left",
+      "voice": "elder",
+      "text": "Better ashes than kneeling to blood-stained tyrants! Run, Kenji\u2014remember who we are!"
+    },
+    {
+      "type": "weather",
+      "lightning": true,
+      "ember": 1.0
+    },
+    {
+      "type": "parallel",
+      "actions": [
+        {
+          "type": "move_entity",
+          "actor": "boss_kurogane",
+          "x": 1365,
+          "speed": 215,
+          "wait": true
+        },
+        {
+          "type": "play_anim",
+          "actor": "boss_kurogane",
+          "anim": "attack",
+          "duration": 0.35,
+          "wait": true
+        }
+      ]
+    },
+    {
+      "type": "camera_shake",
+      "trauma": 0.85
+    },
+    {
+      "type": "audio",
+      "sfx": "assets/audio/sfx_execution.wav"
+    },
+    {
+      "type": "play_anim",
+      "actor": "renjiro",
+      "anim": "death",
+      "duration": 0.65,
+      "wait": true
+    },
+    {
+      "type": "dialogue",
+      "speaker": "YOUNG KENJI",
+      "portrait": "young_kenji",
+      "emotion": "shocked",
+      "side": "left",
+      "voice": "hero",
+      "text": "FATHER! NO!!"
+    },
+    {
+      "type": "dialogue",
+      "speaker": "LORD KUROGANE",
+      "portrait": "kurogane",
+      "emotion": "calm",
+      "side": "right",
+      "voice": "boss",
+      "text": "Let the boy live with his scar. Fear is a finer chain than iron."
+    },
+    {
+      "type": "fade",
+      "alpha": 1.0,
+      "color": [
+        12,
+        4,
+        8
+      ],
+      "duration": 0.9,
+      "wait": true
+    },
+    {
+      "type": "dialogue",
+      "speaker": "KENJI (12 YEARS LATER)",
+      "portrait": "kenji",
+      "emotion": "angry",
+      "side": "left",
+      "voice": "hero",
+      "text": "Hermit Tatsuya pulled me from the ashes and forged my discipline. Today, my training ends."
+    }
+  ]
+}

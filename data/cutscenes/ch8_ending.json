@@ -1,0 +1,76 @@
+{
+  "actions": [
+    {
+      "type": "letterbox",
+      "ratio": 0.15,
+      "duration": 0.4,
+      "wait": true
+    },
+    {
+      "type": "audio",
+      "music": "assets/audio/bgm_victory.wav",
+      "ambient": ""
+    },
+    {
+      "type": "weather",
+      "rain": 0.0,
+      "ember": 0.0,
+      "sakura": 1.5,
+      "tint": [
+        255,
+        200,
+        210,
+        25
+      ]
+    },
+    {
+      "type": "camera_pan",
+      "target": "boss_kurogane",
+      "duration": 0.7
+    },
+    {
+      "type": "dialogue",
+      "speaker": "LORD KUROGANE",
+      "portrait": "kurogane",
+      "emotion": "shocked",
+      "side": "right",
+      "voice": "boss",
+      "text": "Impossible... My blade... broken by a ghost of the past..."
+    },
+    {
+      "type": "camera_pan",
+      "target": "player",
+      "duration": 0.7
+    },
+    {
+      "type": "camera_zoom",
+      "zoom": 1.35,
+      "duration": 0.6,
+      "wait": false
+    },
+    {
+      "type": "dialogue",
+      "speaker": "KENJI",
+      "portrait": "kenji",
+      "emotion": "calm",
+      "side": "left",
+      "voice": "hero",
+      "text": "The rain has stopped, Father. Your honor\u2014and our name\u2014are finally at peace."
+    },
+    {
+      "type": "wait",
+      "duration": 0.9
+    },
+    {
+      "type": "fade",
+      "alpha": 1.0,
+      "color": [
+        0,
+        0,
+        0
+      ],
+      "duration": 1.0,
+      "wait": true
+    }
+  ]
+}
