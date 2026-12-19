@@ -1,58 +1,161 @@
 # KUROKIRI: Blade of Vengeance
 
-A full-scale, multi-chapter 2D retro pixel-art samurai action game built in **modern C++17**, **SDL2** (`SDL2`, `SDL2_image`, `SDL2_mixer`), and **CMake**.
+A 2D retro pixel-art samurai action game built with **C++17**, **SDL2** (`SDL2`, `SDL2_image`, `SDL2_mixer`), and **CMake**.
 
-## Features
+## Overview
 
-- **10-Stage Sequential Campaign:** Playable **Flashback Prologue**, an **Interactive 6-Trial Combat Tutorial Dojo**, and **8 Escalating Japanese Districts**:
-  0. **Prologue (Flashback):** *Night of Red Rain* — Takeda Estate (basic movement & slash)
-  1. **Combat Tutorial Dojo:** *Hermit Mountain Dojo* — 6 guided trials (Combos, Guard-Break/Plunge, Parry/Riposte/Execute, Kunai, Iaijutsu/Dodge, Shrine & Blacksmith) culminating in **Hermit Tatsuya**
-  2. **Chapter I:** *Rain-Soaked Back Alleys* — Foot Soldiers & Parry Fundamentals — Boss: **Goro "The Iron Hook" Sato**
-  3. **Chapter II:** *Kurokawa Canal Docks* — Yumi Archers, Vertical Piers & Arrow Deflection — Boss: **Captain Jin**
-  4. **Chapter III:** *Lantern-Lit Market Streets* — Dual-Blade Assassins & Matchlock Gunners — Boss: **Kagero "Mist-Fang" Hayate**
-  5. **Chapter IV:** *Bamboo Fog Ravine* — Armored Brutes & Red Unblockables — Boss: **Kuma Bo**
-  6. **Chapter V:** *The Corrupted Dojo* — Combined Indoor Squads — Boss: **Sensei Daichi**
-  7. **Chapter VI:** *Outer Fortress Siege Gate* — Spike/Fire Gauntlets & Crossfire — Boss: **Tetsuo Oda**
-  8. **Chapter VII:** *Tenshu Pagoda Ascent* — Elite Storm Ramparts — Boss: **Lady Akane**
-  9. **Chapter VIII (Finale):** *The Inner Sanctum* — Royal Guard & 3-Phase Final Showdown: **Lord Kurogane**
-- **Frame-Tight Samurai Combat (`CombatSystem` & `HitboxManager`):**
-  - 3-hit light katana combo with input buffering, heavy guard-breaking overhead slash, **Air Plunge Slam** (jump + heavy), **Flash Riposte** (counter-slash right after a Perfect Parry), and **Iaijutsu** quick-draw dash-slash with ghost afterimages.
-  - **Long-Range Kunai (`Q` / `U` / Middle Mouse):** Interrupts enemy windups at range, keeps enemy posture from regenerating, picks off rooftop archers/gunners, and chains into a forward Chase Slice (`Light Attack`).
-  - **Perfect Parry & Posture System:** Tap Block on an enemy's **Gold Glint** windup to deflect damage, drain attacker posture with sparks, hitstop, and metallic clang SFX, and open staggered enemies to lethal **Execution Finishers**.
-  - **Reactive Enemy & Boss AI:** Syndicate soldiers and bosses feature multi-hit combos, tactical gunners with evasive hops, dual-blade kunai/blink assassins, and anti-spam guard counters—forcing players to mix parries, heavy guard-breaks, kunai interrupts, and dodges.
-  - **Blacksmith Shop & 5 Katanas (`B` / `T` at Shrines or Pause Menu):** Earn **Ryo** from kills, parries, and executions to forge & equip 5 distinct katanas (*Murasame*, *Kurogane-Bane*, *Hayabusa*, *Kitsune-Bi*, *Tengu-Kiri*) plus Kunai Pouches, Whetstone Tempters, Posture Charms, and Spirit Gourds.
-- **Data-Driven Cinematic `CutsceneDirector`:**
-  - Smooth animated widescreen letterboxing, scripted camera pans & zooms, trauma screen shakes, animated pixel-art portraits with multiple emotions and typewriter voice blips, dynamic weather/lightning shifts, and seamless transitions directly into combat.
-- **Custom Retro Assets & Audio (`assets/` & `tools/`):**
-  - Crisp `480x270` internal pixel-art virtual resolution scaled cleanly with nearest-neighbor filtering (`SDL_HINT_RENDER_SCALE_QUALITY = "0"`).
-  - Synthesized Japanese In-sen pentatonic BGM loops (`bgm_*.wav`) and combat/ambient SFX (`sfx_*.wav`).
+- **Campaign:** 10 sequential stages (prologue, training dojo, and 8 combat chapters) with boss fights and data-driven cutscenes.
+- **Combat:** Light/heavy combos, air plunge, *Iaijutsu* dash-slash, aimed kunai, directional guard, perfect parry/riposte, posture breaks, executions, and blocking/countering enemies.
+- **Progression & Options:** Blacksmith shop (`Murasame`, `Kurogane-Bane`, `Hayabusa`, `Kitsune-Bi`, `Tengu-Kiri` + upgrades), boss victory rewards, expanding combat scroll (`F1`), and live Audio & Video options inside both the Title and Pause menus.
+- **Presentation:** `480×270` internal pixel-art resolution with nearest-neighbor scaling, optional integer scaling, optional CRT scanlines, and synthesized WAV music/SFX bundled in `assets/`.
 
-## Build & Run
+---
 
-### Prerequisites
-- C++17 compiler (`clang++` or `g++`)
-- `cmake` (>= 3.16)
-- `SDL2`, `SDL2_image`, `SDL2_mixer` (automatically detected in `/opt/homebrew` on macOS)
+## Prerequisites
 
-### Build Commands
+All platforms require:
+
+- **Git** (to clone the repository)
+- **C++17 compiler** (`clang++`, `g++`, or MSVC 2019+)
+- **CMake** `>= 3.16`
+- **SDL2**, **SDL2_image**, and **SDL2_mixer** development libraries
+- **Python 3** *(optional — only needed if regenerating campaign/cutscene data in `tools/`)*
+
+---
+
+## Clone the Repository
+
+```bash
+git clone https://github.com/nehal-008/KUROKIRI-Blade-of-Vengeance.git
+cd KUROKIRI-Blade-of-Vengeance
+```
+
+---
+
+## Build & Run by Platform
+
+`CMakeLists.txt` automatically copies `assets/` and `data/` into your build directory via the `sync_game_assets` target, so the executable runs directly from the build folder with no manual asset copying.
+
+### macOS (Apple Silicon & Intel)
+
+1. Install Xcode Command Line Tools and dependencies with [Homebrew](https://brew.sh):
+   ```bash
+   xcode-select --install
+   brew install cmake sdl2 sdl2_image sdl2_mixer
+   ```
+2. Configure and build (`CMakeLists.txt` detects `/opt/homebrew` and `/usr/local` automatically):
+   ```bash
+   cmake -B build -DCMAKE_BUILD_TYPE=Release
+   cmake --build build -j
+   ```
+3. Run:
+   ```bash
+   ./build/kurokiri
+   ```
+
+---
+
+### Linux
+
+#### 1. Install Dependencies
+
+- **Ubuntu / Debian:**
+  ```bash
+  sudo apt update
+  sudo apt install build-essential cmake libsdl2-dev libsdl2-image-dev libsdl2-mixer-dev
+  ```
+- **Fedora:**
+  ```bash
+  sudo dnf install gcc-c++ cmake SDL2-devel SDL2_image-devel SDL2_mixer-devel
+  ```
+- **Arch Linux:**
+  ```bash
+  sudo pacman -S base-devel cmake sdl2 sdl2_image sdl2_mixer
+  ```
+
+#### 2. Configure, Build & Run
+
 ```bash
 cmake -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build -j
-```
-
-### Run the Game
-```bash
 ./build/kurokiri
 ```
-You can also jump directly to a specific chapter via CLI:
+
+---
+
+### Windows
+
+#### Option A: MSYS2 (MinGW-w64) — Recommended
+
+1. Install [MSYS2](https://www.msys2.org/) and open the **MSYS2 MINGW64** shell.
+2. Install the toolchain and SDL2 libraries:
+   ```bash
+   pacman -S --needed mingw-w64-x86_64-gcc mingw-w64-x86_64-cmake mingw-w64-x86_64-ninja \
+     mingw-w64-x86_64-SDL2 mingw-w64-x86_64-SDL2_image mingw-w64-x86_64-SDL2_mixer
+   ```
+3. Configure, build, and run:
+   ```bash
+   cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+   cmake --build build
+   ./build/kurokiri.exe
+   ```
+
+#### Option B: Visual Studio + vcpkg
+
+1. Install **Visual Studio 2022** (with *Desktop development with C++* and CMake tools) and [vcpkg](https://github.com/microsoft/vcpkg).
+2. Install SDL2 dependencies via vcpkg:
+   ```powershell
+   vcpkg install sdl2:x64-windows sdl2-image:x64-windows sdl2-mixer:x64-windows
+   ```
+3. Configure, build, and run (replace `<path-to-vcpkg>` with your vcpkg directory):
+   ```powershell
+   cmake -B build -DCMAKE_TOOLCHAIN_FILE=<path-to-vcpkg>\scripts\buildsystems\vcpkg.cmake
+   cmake --build build --config Release
+   .\build\Release\kurokiri.exe
+   ```
+   *(If launching `kurokiri.exe` outside the build folder, keep the copied `assets/` and `data/` folders alongside the executable—and SDL2 `.dll` files if not on `PATH`.)*
+
+---
+
+## Command-Line Options
+
+Jump directly to a specific stage:
+
 ```bash
-./build/kurokiri --chapter data/chapters/ch3_dojo.json
+./build/kurokiri --chapter data/chapters/ch1_alleys.json
 ```
 
-### Run Automated Test Suite
+Available chapter files in `data/chapters/`:
+
+- `prologue_flashback.json`
+- `tutorial_dojo.json`
+- `ch1_alleys.json`, `ch2_docks.json`, `ch3_market.json`, `ch4_ravine.json`
+- `ch5_dojo.json`, `ch6_fortress.json`, `ch7_pagoda.json`, `ch8_sanctum.json`
+
+Run a quick headless smoke test (90 frames, no window/audio required):
+
+```bash
+./build/kurokiri --smoke-test
+./build/kurokiri --smoke-test --chapter data/chapters/ch1_alleys.json
+```
+
+---
+
+## Running Tests
+
 ```bash
 ctest --test-dir build --output-on-failure
 ```
+
+You can also invoke the test binary directly:
+
+```bash
+./build/kurokiri_tests
+```
+
+*(On Windows with Visual Studio multi-config builds, pass `-C Release` to `ctest`.)*
+
+---
 
 ## Controls
 
@@ -60,14 +163,47 @@ ctest --test-dir build --output-on-failure
 | :--- | :--- |
 | **Move** | `A` / `D` or `Left` / `Right` |
 | **Jump / Drop Through Platform** | `W` / `Up` / `Space` (`S`/`Down` + `Space` to drop) |
-| **Light Combo / Flash Riposte** | `J` / `Z` / `Left Mouse` *(Press right after Parry for Riposte)* |
-| **Heavy Guard-Break / Air Plunge** | `K` / `X` *(In air = Plunge Slam)* |
-| **Long-Range Kunai** | `Q` / `U` / `Middle Mouse` *(Interrupts windups)* |
+| **Light Combo / Flash Riposte** | `J` / `Z` / `Left Mouse` |
+| **Heavy Guard-Break / Air Plunge** | `K` / `X` *(In air = Plunge)* |
+| **Long-Range Kunai** | `Q` / `U` / `Middle Mouse` |
 | **Iaijutsu Quick-Draw Dash** | `E` / `I` |
-| **Guard / Perfect Parry** | `L` / `C` / `Right Mouse` *(Tap on Gold Glint)* |
+| **Guard / Perfect Parry** | `L` / `C` / `Right Mouse` |
 | **Dodge Dash (i-frames)** | `Shift` / `V` |
-| **Execute Staggered Enemy** | `F` (or `J` when close) |
+| **Execute Staggered Enemy** | `F` *(or `J` when close)* |
 | **Spirit Heal Gourd** | `H` / `R` |
-| **Blacksmith Shop & Armory** | `B` / `T` *(At Shrines or via Pause Menu)* |
-| **Advance / Skip Cutscene** | `Space`/`Enter`/`J` to advance, `Tab` to skip |
-| **Pause / Controls Help / Fullscreen** | `Esc` / `F1` / `F11` |
+| **Blacksmith Shop & Armory** | `B` / `T` *(at Shrines or via Pause menu)* |
+| **Advance / Skip Cutscene** | `Space` / `Enter` / `J` to advance, `Tab` to skip |
+| **Pause / Controls Scroll / Fullscreen** | `Esc` / `F1` / `F11` |
+
+Audio (`Master`, `Music`, `SFX`) and Video (`Fullscreen`, `Window Size`, `Pixel Scaling`, `CRT Scanlines`) options are available from both **Title → Audio & Video** and **Pause → Audio & Video**.
+
+---
+
+## Troubleshooting
+
+- **CMake cannot find `SDL2`, `SDL2_image`, or `SDL2_mixer`:**
+  - Verify the development packages (e.g., `*-dev` / `*-devel` / vcpkg ports) are installed—not just runtime libraries.
+  - On macOS with a custom Homebrew prefix, pass `-DCMAKE_PREFIX_PATH=$(brew --prefix)`.
+- **No sound or running in a headless/WSL/CI environment:**
+  - Use `--smoke-test` when no display or audio device is attached. On Linux without audio, ensure PulseAudio/PipeWire or ALSA is available.
+- **Missing assets or chapter files:**
+  - Run the binary from the repository root or build directory where `assets/` and `data/` were synced by CMake. Re-run `cmake --build build` if you edited files under `assets/` or `data/`.
+- **Regenerating campaign JSON data *(optional)*:**
+  ```bash
+  python3 tools/build_campaign_data.py
+  cmake --build build
+  ```
+
+---
+
+## Project Layout
+
+```text
+assets/     Sprites, backgrounds, tilesets, fonts, and WAV audio
+data/       Chapter and cutscene JSON scripts
+include/    C++17 headers (core, graphics, combat, entities, cutscene, world, scenes)
+src/        C++17 implementation files
+tests/      Automated core and campaign tests (kurokiri_tests)
+tools/      Python asset and campaign data generator scripts
+CMakeLists.txt
+```
