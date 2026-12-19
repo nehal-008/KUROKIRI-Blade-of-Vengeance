@@ -1305,7 +1305,9 @@ static void testBossArenaSealAndSingleCheckpointSlowMo() {
     engine.shutdown();
 }
 
-int main() {
+int main(int argc, char* argv[]) {
+    (void)argc;
+    (void)argv;
     testCampaignDataAndCutsceneAssets();
     testTileMapCollisionsAndHazards();
     testCombatParryPostureExecutionAndReflection();

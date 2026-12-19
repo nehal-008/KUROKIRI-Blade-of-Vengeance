@@ -47,7 +47,7 @@ bool Engine::init(const std::string& title, int windowWidth, int windowHeight, b
     }
 
     Uint32 renFlags = SDL_RENDERER_ACCELERATED | SDL_RENDERER_TARGETTEXTURE |
-                      (headless_ ? 0u : SDL_RENDERER_PRESENTVSYNC);
+                      (headless_ ? 0u : static_cast<Uint32>(SDL_RENDERER_PRESENTVSYNC));
     renderer_ = SDL_CreateRenderer(window_, -1, renFlags);
     if (!renderer_) {
         renderer_ = SDL_CreateRenderer(window_, -1, SDL_RENDERER_SOFTWARE | SDL_RENDERER_TARGETTEXTURE);
