@@ -1,0 +1,177 @@
+name: Build & Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build (${{ matrix.label }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            label: Windows x64
+            artifact: kurokiri-windows-x64
+          - os: macos-latest
+            label: macOS
+            artifact: kurokiri-macos
+          - os: ubuntu-latest
+            label: Linux x64
+            artifact: kurokiri-linux-x64
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # --- Windows (MSYS2 MinGW-w64) ---
+      - name: Setup MSYS2 & dependencies (Windows)
+        if: runner.os == 'Windows'
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: MINGW64
+          update: true
+          install: >-
+            mingw-w64-x86_64-gcc
+            mingw-w64-x86_64-cmake
+            mingw-w64-x86_64-ninja
+            mingw-w64-x86_64-SDL2
+            mingw-w64-x86_64-SDL2_image
+            mingw-w64-x86_64-SDL2_mixer
+
+      - name: Build, test & stage (Windows)
+        if: runner.os == 'Windows'
+        shell: msys2 {0}
+        run: |
+          set -euo pipefail
+          cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cmake --build build -j
+          ctest --test-dir build --output-on-failure
+          ./build/kurokiri.exe --smoke-test
+
+          STAGE="dist/KUROKIRI-Windows-x64"
+          mkdir -p "$STAGE"
+          cp build/kurokiri.exe "$STAGE/"
+          cp -r assets data "$STAGE/"
+          ldd build/kurokiri.exe /mingw64/bin/SDL2_image.dll /mingw64/bin/SDL2_mixer.dll \
+            | awk '/\/mingw64\/bin\// {print $3}' | sort -u | xargs -r cp -t "$STAGE/"
+
+          for dll in SDL2.dll SDL2_image.dll SDL2_mixer.dll; do
+            test -f "$STAGE/$dll" || { echo "Missing required runtime library: $dll"; exit 1; }
+          done
+
+          cat > "$STAGE/RUN.txt" <<'EOF'
+          KUROKIRI: Blade of Vengeance (Windows x64)
+          ------------------------------------------
+          Double-click kurokiri.exe to play.
+          If Windows SmartScreen warns on first launch, click "More info" -> "Run anyway".
+          Keep assets/, data/, and all .dll files in the same folder as kurokiri.exe.
+          EOF
+
+      - name: Create ZIP archive (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path artifacts | Out-Null
+          Compress-Archive -Path "dist\KUROKIRI-Windows-x64" -DestinationPath "artifacts\kurokiri-windows-x64.zip" -Force
+
+      # --- macOS (Homebrew + dylibbundler) ---
+      - name: Install dependencies (macOS)
+        if: runner.os == 'macOS'
+        run: brew install cmake sdl2 sdl2_image sdl2_mixer dylibbundler
+
+      - name: Build, test & package (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          set -euo pipefail
+          cmake -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build -j
+          ctest --test-dir build --output-on-failure
+          ./build/kurokiri --smoke-test
+
+          ARCH="$(uname -m)"
+          STAGE="dist/KUROKIRI-macOS-${ARCH}"
+          mkdir -p "$STAGE" artifacts
+          cp build/kurokiri "$STAGE/"
+          cp -r assets data "$STAGE/"
+          dylibbundler -od -b -x "$STAGE/kurokiri" -d "$STAGE/libs/" -p "@executable_path/libs/"
+          codesign --force --sign - "$STAGE"/libs/*.dylib "$STAGE/kurokiri"
+
+          cat > "$STAGE/RUN.txt" <<'EOF'
+          KUROKIRI: Blade of Vengeance (macOS)
+          ------------------------------------
+          Run from Terminal inside this folder:
+            ./kurokiri
+
+          If macOS Gatekeeper blocks the unsigned binary on first launch:
+            xattr -dr com.apple.quarantine .
+          EOF
+
+          ditto -c -k --keepParent "$STAGE" "artifacts/kurokiri-macos-${ARCH}.zip"
+
+      # --- Linux (Ubuntu x64) ---
+      - name: Install dependencies (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential cmake libsdl2-dev libsdl2-image-dev libsdl2-mixer-dev
+
+      - name: Build, test & package (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          set -euo pipefail
+          cmake -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build -j
+          ctest --test-dir build --output-on-failure
+          ./build/kurokiri --smoke-test
+
+          STAGE="dist/KUROKIRI-Linux-x64"
+          mkdir -p "$STAGE" artifacts
+          cp build/kurokiri "$STAGE/"
+          cp -r assets data "$STAGE/"
+
+          cat > "$STAGE/RUN.txt" <<'EOF'
+          KUROKIRI: Blade of Vengeance (Linux x64)
+          ----------------------------------------
+          Install SDL2 runtime libraries if not already present:
+            Ubuntu/Debian: sudo apt install libsdl2-2.0-0 libsdl2-image-2.0-0 libsdl2-mixer-2.0-0
+            Fedora:        sudo dnf install SDL2 SDL2_image SDL2_mixer
+            Arch:          sudo pacman -S sdl2 sdl2_image sdl2_mixer
+
+          Then run:
+            ./kurokiri
+          EOF
+
+          tar -czf "artifacts/kurokiri-linux-x64.tar.gz" -C dist KUROKIRI-Linux-x64
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: artifacts/*
+          if-no-files-found: error
+
+  release:
+    name: Publish GitHub Release
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download all platform artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: release-assets/*

@@ -84,6 +84,9 @@ add_custom_target(sync_game_assets ALL
 )
 
 add_executable(kurokiri src/main.cpp)
+if(TARGET SDL2::SDL2main)
+    target_link_libraries(kurokiri PRIVATE SDL2::SDL2main)
+endif()
 target_link_libraries(kurokiri PRIVATE kurokiri_core)
 add_dependencies(kurokiri sync_game_assets)
 
@@ -92,6 +95,9 @@ enable_testing()
 add_executable(kurokiri_tests
     tests/test_main.cpp
 )
+if(TARGET SDL2::SDL2main)
+    target_link_libraries(kurokiri_tests PRIVATE SDL2::SDL2main)
+endif()
 target_link_libraries(kurokiri_tests PRIVATE kurokiri_core)
 add_dependencies(kurokiri_tests sync_game_assets)
 add_test(NAME KurokiriCoreTests COMMAND kurokiri_tests)

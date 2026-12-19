@@ -3,6 +3,7 @@
 #include <SDL2/SDL_image.h>
 #include <filesystem>
 #include <iostream>
+#include <vector>
 
 namespace fs = std::filesystem;
 

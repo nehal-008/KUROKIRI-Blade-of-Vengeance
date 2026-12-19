@@ -4,6 +4,8 @@
 #include "entities/Projectile.hpp"
 #include "graphics/ParticleSystem.hpp"
 #include "graphics/TileMap.hpp"
+#include <algorithm>
+#include <cmath>
 
 namespace kurokiri {
 

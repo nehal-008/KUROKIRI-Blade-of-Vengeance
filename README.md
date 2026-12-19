@@ -11,6 +11,18 @@ A 2D retro pixel-art samurai action game built with **C++17**, **SDL2** (`SDL2`,
 
 ---
 
+## Prebuilt Downloads
+
+Prebuilt executables for **Windows (`.exe`)**, **macOS**, and **Linux** are built automatically by GitHub Actions (`.github/workflows/release.yml`) whenever a version tag (`v*`) is pushed, and attached to the [GitHub Releases](https://github.com/nehal-008/KUROKIRI-Blade-of-Vengeance/releases) page.
+
+- **Windows:** Extract `kurokiri-windows-x64.zip` and double-click `kurokiri.exe` *(keep `assets/`, `data/`, and all `.dll` files alongside it; if SmartScreen warns, choose **More info → Run anyway**)*.
+- **macOS:** Extract `kurokiri-macos-arm64.zip` and run `./kurokiri` *(if Gatekeeper blocks the unsigned binary, run `xattr -dr com.apple.quarantine .` inside the extracted folder)*.
+- **Linux:** Extract `kurokiri-linux-x64.tar.gz` and run `./kurokiri` *(install SDL2 runtime packages if missing — see `RUN.txt`)*.
+
+You can also trigger a manual build anytime under **Actions → Build & Release → Run workflow** to download test artifacts without creating a release tag.
+
+---
+
 ## Prerequisites
 
 All platforms require:
