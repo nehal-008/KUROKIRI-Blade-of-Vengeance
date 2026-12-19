@@ -48,7 +48,7 @@
     },
     {
       "type": "dialogue",
-      "speaker": "KENJI",
+      "speaker": "{PLAYER_UPPER}",
       "portrait": "kenji",
       "emotion": "calm",
       "side": "left",

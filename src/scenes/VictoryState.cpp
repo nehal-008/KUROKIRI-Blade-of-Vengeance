@@ -80,7 +80,9 @@ void VictoryState::render(Engine& engine, SDL_Renderer* renderer) {
     else if (score >= 280) rank = "A (Master Ronin)";
     else if (score >= 140) rank = "B (Shadow Blade)";
 
-    font.drawText(renderer, "MASTER RANK: " + rank, VIRTUAL_WIDTH / 2, 186,
+    std::string rankLine = "MASTER RANK: " + rank + " - " +
+                           getDifficultyConfig(engine.progression().lowestDifficultyPlayed).label;
+    font.drawText(renderer, rankLine, VIRTUAL_WIDTH / 2, 186,
                   {135, 245, 255, 255}, 1, TextAlign::Center);
     font.drawText(renderer, "[PRESS ENTER TO RETURN TO TITLE]", VIRTUAL_WIDTH / 2, 222,
                   {215, 195, 130, 255}, 1, TextAlign::Center);

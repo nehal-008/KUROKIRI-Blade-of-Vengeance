@@ -78,6 +78,10 @@ void InputManager::beginFrame() {
     }
 
     for (std::size_t i = 0; i < kActionCount; ++i) {
+        if (latchedPress_[i]) {
+            current_[i] = true;
+            latchedPress_[i] = false;
+        }
         if (current_[i] && !previous_[i]) {
             bufferTimers_[i] = 0.16f; // 160ms input buffer
         }
@@ -85,16 +89,42 @@ void InputManager::beginFrame() {
 }
 
 void InputManager::processEvent(const SDL_Event& event) {
+    if (textInputActive_) {
+        if (event.type == SDL_TEXTINPUT) {
+            for (const char* p = event.text.text; *p != '\0'; ++p) {
+                unsigned char ch = static_cast<unsigned char>(*p);
+                if (ch >= 32 && ch <= 126) {
+                    textQueue_.push_back(static_cast<char>(ch));
+                }
+            }
+        } else if (event.type == SDL_KEYDOWN) {
+            if (event.key.keysym.sym == SDLK_BACKSPACE) {
+                textQueue_.push_back('\b');
+            } else if ((event.key.keysym.sym == SDLK_RETURN || event.key.keysym.sym == SDLK_KP_ENTER) &&
+                       event.key.repeat == 0) {
+                textSubmit_ = true;
+            } else if (event.key.keysym.sym == SDLK_ESCAPE && event.key.repeat == 0) {
+                textCancel_ = true;
+            }
+        }
+    }
+
     if (event.type == SDL_MOUSEBUTTONDOWN) {
         if (event.button.button == SDL_BUTTON_LEFT) {
-            virtualState_[static_cast<std::size_t>(GameAction::LightAttack)] = true;
-            bufferTimers_[static_cast<std::size_t>(GameAction::LightAttack)] = 0.16f;
+            std::size_t idx = static_cast<std::size_t>(GameAction::LightAttack);
+            virtualState_[idx] = true;
+            latchedPress_[idx] = true;
+            bufferTimers_[idx] = 0.16f;
         } else if (event.button.button == SDL_BUTTON_RIGHT) {
-            virtualState_[static_cast<std::size_t>(GameAction::ParryBlock)] = true;
-            bufferTimers_[static_cast<std::size_t>(GameAction::ParryBlock)] = 0.16f;
+            std::size_t idx = static_cast<std::size_t>(GameAction::ParryBlock);
+            virtualState_[idx] = true;
+            latchedPress_[idx] = true;
+            bufferTimers_[idx] = 0.16f;
         } else if (event.button.button == SDL_BUTTON_MIDDLE) {
-            virtualState_[static_cast<std::size_t>(GameAction::ThrowKunai)] = true;
-            bufferTimers_[static_cast<std::size_t>(GameAction::ThrowKunai)] = 0.16f;
+            std::size_t idx = static_cast<std::size_t>(GameAction::ThrowKunai);
+            virtualState_[idx] = true;
+            latchedPress_[idx] = true;
+            bufferTimers_[idx] = 0.16f;
         }
     } else if (event.type == SDL_MOUSEBUTTONUP) {
         if (event.button.button == SDL_BUTTON_LEFT) {
@@ -149,7 +179,7 @@ void InputManager::setActionFilter(bool enabled, GameAction allowed1, GameAction
 
 bool InputManager::isActionAllowed(GameAction action) const {
     if (!filterEnabled_) return true;
-    if (action == GameAction::Pause) return true;
+    if (action == GameAction::Pause || action == GameAction::ToggleControlsHelp) return true;
     return action == allowed1_ || (allowed2_ != GameAction::Count && action == allowed2_);
 }
 
@@ -211,6 +241,44 @@ void InputManager::clearBuffers() {
 void InputManager::setVirtualAction(GameAction action, bool down) {
     useVirtualOnly_ = true;
     virtualState_[static_cast<std::size_t>(action)] = down;
+}
+
+void InputManager::beginTextInput() {
+    textInputActive_ = true;
+    textQueue_.clear();
+    textSubmit_ = false;
+    textCancel_ = false;
+    if (SDL_WasInit(SDL_INIT_VIDEO)) {
+        SDL_StartTextInput();
+    }
+}
+
+void InputManager::endTextInput() {
+    if (textInputActive_ && SDL_WasInit(SDL_INIT_VIDEO)) {
+        SDL_StopTextInput();
+    }
+    textInputActive_ = false;
+    textQueue_.clear();
+    textSubmit_ = false;
+    textCancel_ = false;
+}
+
+std::string InputManager::consumeTextInput() {
+    std::string out = std::move(textQueue_);
+    textQueue_.clear();
+    return out;
+}
+
+bool InputManager::consumeTextSubmit() {
+    bool out = textSubmit_;
+    textSubmit_ = false;
+    return out;
+}
+
+bool InputManager::consumeTextCancel() {
+    bool out = textCancel_;
+    textCancel_ = false;
+    return out;
 }
 
 } // namespace kurokiri

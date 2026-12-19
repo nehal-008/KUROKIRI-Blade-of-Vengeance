@@ -31,10 +31,10 @@ void GameOverState::handleInput(Engine& engine) {
     if (in.justPressed(GameAction::Confirm)) {
         engine.audio().playSound("assets/audio/sfx_ui_confirm.wav");
         if (selected_ == 0) {
-            engine.scenes().setPendingRestartMode(1);
+            engine.scenes().addPendingRestartFlags(PendingRestartFlag::RespawnCheckpoint);
             engine.scenes().popState();
         } else if (selected_ == 1) {
-            engine.scenes().setPendingRestartMode(2);
+            engine.scenes().addPendingRestartFlags(PendingRestartFlag::RestartChapter);
             engine.scenes().popState();
         } else {
             engine.scenes().clearAndSet(std::make_unique<TitleState>());

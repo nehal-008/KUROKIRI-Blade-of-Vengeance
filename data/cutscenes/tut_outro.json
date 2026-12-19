@@ -3,7 +3,13 @@
     {
       "type": "letterbox",
       "ratio": 0.13,
-      "duration": 0.35
+      "duration": 0.35,
+      "wait": true
+    },
+    {
+      "type": "camera_pan",
+      "target": "boss_tatsuya",
+      "duration": 0.55
     },
     {
       "type": "dialogue",
@@ -12,16 +18,57 @@
       "emotion": "smirk",
       "side": "right",
       "voice": "elder",
-      "text": "Magnificent... Your posture did not waver once. Kurokawa's alleys await below. Dismantle Kurogane's captains one by one."
+      "text": "Magnificent... Your posture did not waver once. You are ready to receive what I have kept sealed within our style."
+    },
+    {
+      "type": "weather",
+      "sakura": 1.35
+    },
+    {
+      "type": "audio",
+      "sfx": "assets/audio/sfx_heal.wav"
+    },
+    {
+      "type": "camera_pan",
+      "target": "player",
+      "duration": 0.6
+    },
+    {
+      "type": "camera_zoom",
+      "zoom": 1.24,
+      "duration": 0.5,
+      "wait": false
     },
     {
       "type": "dialogue",
-      "speaker": "KENJI",
+      "speaker": "HERMIT TATSUYA",
+      "portrait": "tatsuya",
+      "emotion": "calm",
+      "side": "right",
+      "voice": "elder",
+      "text": "Listen closely, {PLAYER}. This ancient art is Zanshin - the focused spirit. Parries and disciplined steel fill it; it never comes freely."
+    },
+    {
+      "type": "dialogue",
+      "speaker": "HERMIT TATSUYA",
+      "portrait": "tatsuya",
+      "emotion": "calm",
+      "side": "right",
+      "voice": "elder",
+      "text": "Spend one vessel of Focus [H] to mend your wounds, or save two to unleash a secret quick-draw [E] when the time comes."
+    },
+    {
+      "type": "audio",
+      "sfx": "assets/audio/sfx_unsheathe.wav"
+    },
+    {
+      "type": "dialogue",
+      "speaker": "{PLAYER_UPPER}",
       "portrait": "kenji",
       "emotion": "calm",
       "side": "left",
       "voice": "hero",
-      "text": "I will not dishonor Father's name\u2014or your lessons. Farewell, Master."
+      "text": "I can feel it steadying my breath... I will not dishonor Father's name, or your lessons. Farewell, Master."
     },
     {
       "type": "fade",
@@ -31,7 +78,7 @@
         0,
         0
       ],
-      "duration": 0.7,
+      "duration": 0.75,
       "wait": true
     }
   ]

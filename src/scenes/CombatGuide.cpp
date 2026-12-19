@@ -26,7 +26,7 @@ constexpr std::array<GuideMoveEntry, 8> kAllMoveEntries = {{
      "Aimed Kunai:      Q / U / MMB  (Hits rooftops/interrupts)",
      "Chapter I"},
     {CombatMoveBit::IaijutsuDash,
-     "Iaijutsu Draw:    E / I        (Sheathed dash-cut)",
+     "Iaijutsu Draw:    E / I        (2 Focus: dash-cut)",
      "Chapter II"},
     {CombatMoveBit::DodgeDash,
      "Shadow Dodge:     Shift / V    (Invincibility frames)",
@@ -128,7 +128,7 @@ void CombatGuide::render(const Engine& engine, SDL_Renderer* renderer, const cha
                   static_cast<int>(unlocked.size()), static_cast<int>(kAllMoveEntries.size()));
     font.drawText(renderer, header, VIRTUAL_WIDTH / 2, panelY + 8, {255, 215, 120, 255}, 1, TextAlign::Center);
 
-    font.drawText(renderer, "Basics: Move A/D | Jump W/Space | Heal H | Shop B",
+    font.drawText(renderer, "Basics: A/D Move | W Jump | H Heal (1 Focus) | B Shop",
                   panelX + 12, panelY + 22, {185, 200, 225, 255}, 1);
 
     SDL_SetRenderDrawColor(renderer, 145, 55, 65, 210);

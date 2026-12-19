@@ -31,6 +31,37 @@ Color parseColorArray(const JsonValue& arr, Color fallback) {
     return {r, g, b, a};
 }
 
+std::string sanitizePlayerName(const std::string& raw) {
+    std::size_t start = raw.find_first_not_of(" \t\r\n");
+    if (start == std::string::npos) return "Kenji";
+    std::size_t end = raw.find_last_not_of(" \t\r\n");
+    return raw.substr(start, end - start + 1);
+}
+
+std::string toUpperAscii(std::string s) {
+    for (char& ch : s) {
+        if (ch >= 'a' && ch <= 'z') {
+            ch = static_cast<char>(ch - 'a' + 'A');
+        }
+    }
+    return s;
+}
+
+void replaceAll(std::string& target, const std::string& from, const std::string& to) {
+    std::size_t pos = 0;
+    while ((pos = target.find(from, pos)) != std::string::npos) {
+        target.replace(pos, from.size(), to);
+        pos += to.size();
+    }
+}
+
+void applyPlayerNameTokens(std::string& text, const std::string& rawPlayerName) {
+    std::string cleanName = sanitizePlayerName(rawPlayerName);
+    std::string upperName = toUpperAscii(cleanName);
+    replaceAll(text, "{PLAYER_UPPER}", upperName);
+    replaceAll(text, "{PLAYER}", cleanName);
+}
+
 } // namespace
 
 CutsceneAction CutsceneAction::fromJson(const JsonValue& j) {
@@ -254,6 +285,8 @@ void CutsceneDirector::startAction(RunningAction& act, const CutsceneContext& ct
             break;
 
         case CutsceneActionType::Dialogue:
+            applyPlayerNameTokens(act.def.speaker, ctx.playerName);
+            applyPlayerNameTokens(act.def.text, ctx.playerName);
             showDialogue_ = true;
             act.printedChars = 0;
             act.typeTimer = 0.0f;
@@ -515,12 +548,9 @@ void CutsceneDirector::finishCutscene(const CutsceneContext& ctx) {
         ctx.camera->startZoom(1.0f, 0.35f, "easeOut");
     }
     if (ctx.findEntity) {
-        for (const char* id : {"player", "boss_tatsuya", "boss_goro", "boss_jin",
-                                "boss_kagero", "boss_kuma", "boss_daichi",
-                                "boss_tetsuo", "boss_akane", "boss_kurogane"}) {
-            if (Entity* e = ctx.findEntity(id)) {
-                e->setScriptedControl(false);
-            }
+        // Only restore player control here; GameplayState activates the chapter boss once bossTriggered_ is true.
+        if (Entity* player = ctx.findEntity("player")) {
+            player->setScriptedControl(false);
         }
     }
     if (ctx.input) ctx.input->clearBuffers();

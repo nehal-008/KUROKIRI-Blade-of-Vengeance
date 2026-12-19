@@ -1,5 +1,6 @@
 #pragma once
 
+#include "core/SaveManager.hpp"
 #include "graphics/Camera2D.hpp"
 #include "graphics/ParallaxBackground.hpp"
 #include "graphics/ParticleSystem.hpp"
@@ -21,14 +22,27 @@ public:
 private:
     enum class SubScreen {
         Main,
+        SlotSelect,
+        NameEntry,
+        DifficultySelect,
         ChapterSelect,
         Controls,
         AudioSettings
     };
 
+    static constexpr std::size_t kMaxPlayerNameLen = 14;
+
+    void refreshSlotSummaries(Engine& engine);
+
     SubScreen screen_ = SubScreen::Main;
     int mainIndex_ = 0;
+    int slotIndex_ = 0;
+    int deleteConfirmSlot_ = -1;
+    int difficultyIndex_ = 1; // Defaults to Ronin
     int chapterIndex_ = 0;
+    std::string draftName_;
+    std::string pendingName_ = "Kenji";
+    SaveSlotSummary slotSummaries_[SaveManager::kSlotCount]{};
     SettingsMenu settingsMenu_;
 
     ParallaxBackground bg_;
@@ -38,7 +52,7 @@ private:
     float animTimer_ = 0.0f;
 
     std::vector<std::string> mainItems_ = {
-        "NEW CAMPAIGN",
+        "PLAY / SAVE SLOTS",
         "CHAPTER SELECT",
         "COMBAT & PARRY GUIDE",
         "AUDIO & VIDEO",

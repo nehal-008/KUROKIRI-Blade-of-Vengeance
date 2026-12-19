@@ -31,6 +31,7 @@ struct CutsceneContext {
     InputManager* input = nullptr;
     ResourceManager* resources = nullptr;
     WeatherController weather{};
+    std::string playerName = "Kenji";
     std::function<Entity*(const std::string& id)> findEntity;
     std::function<void(const std::string& eventName)> onCustomEvent;
 };
@@ -51,6 +52,8 @@ public:
     std::size_t actionCount() const { return actions_.size(); }
     float letterboxRatio() const { return letterboxRatio_; }
     float fadeAlpha() const { return fadeAlpha_; }
+    const std::string& activeDialogueSpeaker() const { return activeDialogue_.def.speaker; }
+    const std::string& activeDialogueText() const { return activeDialogue_.def.text; }
 
     // Set external fade directly if transitioning between states
     void resetOverlays();

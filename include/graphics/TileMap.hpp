@@ -49,7 +49,8 @@ public:
     // AABB collision resolution against solid & one-way tiles
     void resolveHorizontal(Rect& box, Vec2& vel) const;
     bool resolveVertical(Rect& box, Vec2& vel, bool dropThroughOneWay) const;
-    bool overlapsHazard(const Rect& box, TileType* outHazardType = nullptr) const;
+    bool overlapsHazard(const Rect& box, TileType* outHazardType = nullptr,
+                        float* outHazardCenterX = nullptr) const;
 
     void addProp(const MapProp& prop) { props_.push_back(prop); }
     std::vector<MapProp>& props() { return props_; }

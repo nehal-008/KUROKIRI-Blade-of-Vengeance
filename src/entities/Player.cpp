@@ -25,13 +25,16 @@ void Player::init(ResourceManager& resources, bool youngFlashbackMode) {
         spriteSheet_ = resources.loadTexture("assets/sprites/young_kenji.png");
         size_ = {12.0f, 24.0f};
         maxHp_ = hp_ = 65;
-        healCharges_ = maxHealCharges_ = 1;
+        focusUnlocked_ = false;
+        maxFocusBlocks_ = 1;
+        focus_ = 0.0f;
         kunaiCount_ = maxKunai_ = 0;
     } else {
         spriteSheet_ = resources.loadTexture("assets/sprites/player_samurai.png");
         size_ = {14.0f, 30.0f};
         maxHp_ = hp_ = 100;
-        healCharges_ = maxHealCharges_ = 3;
+        maxFocusBlocks_ = 2;
+        focus_ = focusUnlocked_ ? kFocusPerBlock : 0.0f;
         kunaiCount_ = maxKunai_ = 6;
     }
     setupAnimations();
@@ -57,11 +60,13 @@ void Player::syncProgression(const PlayerProgression& prog) {
         hp_ = std::min(maxHp_, hp_ + (maxHp_ - oldMaxHp));
     }
     maxPosture_ = prog.maxPosture();
-    int oldMaxG = maxHealCharges_;
-    maxHealCharges_ = prog.maxGourds(false);
-    if (maxHealCharges_ > oldMaxG) {
-        healCharges_ = std::min(maxHealCharges_, healCharges_ + (maxHealCharges_ - oldMaxG));
-    }
+    const DifficultyConfig& dcfg = getDifficultyConfig(prog.difficulty);
+    focusUnlocked_ = prog.focusUnlocked;
+    focusGainMul_ = dcfg.focusGainMul;
+    parryWindowBase_ = dcfg.parryWindowSec;
+    healAmount_ = dcfg.healAmount;
+    maxFocusBlocks_ = prog.maxFocusBlocks(false);
+    focus_ = math::clamp(focus_, 0.0f, focusUnlocked_ ? maxFocus() : 0.0f);
     int oldMaxK = maxKunai_;
     maxKunai_ = prog.maxKunai();
     if (maxKunai_ > oldMaxK) {
@@ -70,8 +75,31 @@ void Player::syncProgression(const PlayerProgression& prog) {
 }
 
 void Player::refillSupplies() {
-    healCharges_ = maxHealCharges_;
     kunaiCount_ = maxKunai_;
+    if (!youngMode_ && focusUnlocked_) {
+        focus_ = std::max(focus_, std::min(maxFocus(), 2.0f * kFocusPerBlock));
+    }
+}
+
+void Player::addFocus(float amount) {
+    if (youngMode_ || !focusUnlocked_ || amount <= 0.0f) return;
+    focus_ = math::clamp(focus_ + amount * focusGainMul_, 0.0f, maxFocus());
+}
+
+void Player::ensureFocusBlocks(int blocks) {
+    if (youngMode_ || !focusUnlocked_) return;
+    float target = std::min(maxFocus(), static_cast<float>(blocks) * kFocusPerBlock);
+    if (focus_ < target) focus_ = target;
+}
+
+void Player::setFocusUnlocked(bool unlocked) {
+    if (youngMode_) return;
+    focusUnlocked_ = unlocked;
+    if (!focusUnlocked_) {
+        focus_ = 0.0f;
+        healPreviewHp_ = 0.0f;
+        healStartHp_ = 0.0f;
+    }
 }
 
 void Player::addKunai(int amount) {
@@ -118,7 +146,9 @@ void Player::restoreFullAtCheckpoint() {
     hp_ = maxHp_;
     posture_ = 0.0f;
     stamina_ = maxStamina_;
-    healCharges_ = maxHealCharges_;
+    focus_ = (!youngMode_ && focusUnlocked_) ? std::min(maxFocus(), kFocusPerBlock) : 0.0f;
+    healPreviewHp_ = 0.0f;
+    healStartHp_ = 0.0f;
     kunaiCount_ = maxKunai_;
     staggered_ = false;
 }
@@ -150,12 +180,14 @@ void Player::onSuccessfulParry(WorldContext& world) {
     parryWindowTimer_ = 0.0f;
     riposteWindowTimer_ = 0.42f; // 420ms window to strike back with Flash Riposte!
     deflectedDuringGuard_ = true;
+    parryPenalizedThisGuard_ = false;
     parryMashCount_ = 0;
     parryMashDecayTimer_ = 0.0f;
     animator_.play("parry", true);
     stamina_ = std::min(maxStamina_, stamina_ + 22.0f);
     posture_ = std::max(0.0f, posture_ - 22.0f);
     invincibleTimer_ = 0.18f;
+    addFocus(35.0f);
     incrementCombo();
     world.requestHitstop(0.085f);
     if (world.camera) world.camera->addTrauma(0.45f);
@@ -179,6 +211,8 @@ void Player::onHurt(int damage, float postureDmg, Vec2 knockback,
 
     hp_ = std::max(0, hp_ - damage);
     tookDamageFlag_ = true;
+    healPreviewHp_ = 0.0f;
+    healStartHp_ = 0.0f;
     posture_ = std::min(maxPosture_, posture_ + postureDmg);
     postureRegenDelay_ = 2.0f;
     vel_ = knockback;
@@ -205,17 +239,9 @@ void Player::onHurt(int damage, float postureDmg, Vec2 knockback,
 }
 
 void Player::healWithGourd(WorldContext& world) {
-    if (healCharges_ <= 0 || hp_ >= maxHp_ || !alive_) return;
-    --healCharges_;
-    hp_ = std::min(maxHp_, hp_ + 48);
-    posture_ = std::max(0.0f, posture_ - 45.0f);
-    if (world.particles) {
-        world.particles->spawnShockwaveRing(center(), 18.0f, {120, 245, 190, 220}, 0.28f);
-    }
-    if (world.spawnFloatingText) {
-        world.spawnFloatingText({center().x, pos_.y - 12.0f}, "+48 HP", {120, 245, 185, 255});
-    }
-    if (world.audio) world.audio->playSound("assets/audio/sfx_heal.wav");
+    if (!alive_ || youngMode_ || !focusUnlocked_ || !grounded_ ||
+        hp_ >= maxHp_ || focus_ < kFocusPerBlock) return;
+    enterState(PlayerState::Healing, world);
 }
 
 void Player::beginExecution(Entity* target, WorldContext& world) {
@@ -240,6 +266,7 @@ void Player::beginExecution(Entity* target, WorldContext& world) {
 }
 
 void Player::enterState(PlayerState next, WorldContext& world) {
+    PlayerState prevState = state_;
     state_ = next;
     stateTimer_ = 0.0f;
     hitboxEmitted_ = false;
@@ -365,23 +392,32 @@ void Player::enterState(PlayerState next, WorldContext& world) {
 
         case PlayerState::IaijutsuCharge:
             stateDuration_ = 0.17f * spdInv;
-            stamina_ = std::max(0.0f, stamina_ - 28.0f * swordStaminaMul_);
+            focus_ = std::max(0.0f, focus_ - 2.0f * kFocusPerBlock);
+            stamina_ = std::max(0.0f, stamina_ - 15.0f * swordStaminaMul_);
             staminaRegenDelay_ = 0.75f;
             vel_.x = 0.0f;
             animator_.play("iaijutsu_charge", true);
+            if (world.camera) world.camera->startZoom(1.12f, stateDuration_, "easeOut");
             if (world.audio) world.audio->playSound("assets/audio/sfx_iaijutsu_charge.wav");
             break;
 
         case PlayerState::IaijutsuDash:
             stateDuration_ = 0.21f;
-            invincibleTimer_ = 0.18f;
+            invincibleTimer_ = 0.15f;
             currentAttackId_ = hitboxes.nextAttackId();
             vel_.x = (facing_ == Direction::Right ? 1.0f : -1.0f) * 440.0f;
             vel_.y = 0.0f;
             animator_.play("iaijutsu_dash", true);
+            if (world.camera) world.camera->startZoom(1.0f, 0.18f, "easeOut");
+            if (world.particles) {
+                float d = (facing_ == Direction::Right) ? 1.0f : -1.0f;
+                world.particles->spawnShockwaveRing(center(), 26.0f, trailColor_, 0.26f);
+                world.particles->spawnSlashLine({center().x - d * 10.0f, center().y},
+                                                {d * 88.0f, -4.0f}, {140, 250, 255, 255}, 0.24f);
+            }
             if (iaijutsuWave_ && world.spawnProjectile) {
                 float d = (facing_ == Direction::Right) ? 1.0f : -1.0f;
-                int wDmg = static_cast<int>(26 * swordDmgMul_);
+                int wDmg = static_cast<int>(30 * swordDmgMul_);
                 world.spawnProjectile(ProjectileKind::CrimsonWave,
                                       {center().x + d * 12.0f, center().y - 2.0f},
                                       {d * 270.0f, 0.0f}, wDmg, 32.0f * swordPostureMul_, true);
@@ -389,16 +425,33 @@ void Player::enterState(PlayerState next, WorldContext& world) {
             if (world.audio) world.audio->playSound("assets/audio/sfx_iaijutsu_dash.wav");
             break;
 
+        case PlayerState::Healing:
+            stateDuration_ = 0.55f;
+            focus_ = std::max(0.0f, focus_ - kFocusPerBlock);
+            posture_ = std::max(0.0f, posture_ - 25.0f);
+            vel_.x *= 0.2f;
+            healStartHp_ = static_cast<float>(hp_);
+            healPreviewHp_ = static_cast<float>(std::min(maxHp_, hp_ + healAmount_));
+            animator_.play("guard", true);
+            if (world.particles) {
+                world.particles->spawnShockwaveRing(center(), 20.0f, {115, 240, 185, 225}, 0.34f);
+            }
+            if (world.audio) world.audio->playSound("assets/audio/sfx_heal.wav");
+            break;
+
         case PlayerState::Guard:
             stateDuration_ = 999.0f;
             deflectedDuringGuard_ = false;
+            if (prevState != PlayerState::Guard) {
+                parryPenalizedThisGuard_ = false;
+            }
             if (parryMashCount_ == 0) {
-                parryWindowTimer_ = 0.165f;
+                parryWindowTimer_ = parryWindowBase_;
             } else if (parryMashCount_ == 1) {
-                parryWindowTimer_ = 0.090f;
+                parryWindowTimer_ = parryWindowBase_ * 0.55f;
                 posture_ = std::min(maxPosture_, posture_ + 6.0f);
             } else {
-                parryWindowTimer_ = 0.045f;
+                parryWindowTimer_ = parryWindowBase_ * 0.27f;
                 posture_ = std::min(maxPosture_, posture_ + 12.0f);
             }
             vel_.x *= 0.2f;
@@ -457,9 +510,9 @@ void Player::emitAttackHitbox(WorldContext& world) {
         float w = 44.0f + rBon;
         box = {facing_ == Direction::Right ? c.x - 4.0f : c.x - w + 4.0f, c.y - 20.0f, w, 36.0f};
     } else if (state_ == PlayerState::IaijutsuDash) {
-        data = {scaledDmg(38), scaledPost(48.0f), 32.0f, dirSign * 125.0f, -45.0f,
-                true, true, true, true, false, false, 0.075f, 0.35f};
-        float w = 46.0f + rBon;
+        data = {scaledDmg(46), scaledPost(56.0f), 36.0f, dirSign * 135.0f, -48.0f,
+                true, true, true, true, false, false, 0.105f, 0.58f};
+        float w = 48.0f + rBon;
         box = {facing_ == Direction::Right ? c.x - 8.0f : c.x - w + 8.0f, c.y - 18.0f, w, 32.0f};
     } else {
         return;
@@ -490,8 +543,8 @@ bool Player::tryStartCombatAction(WorldContext& world) {
         enterState(PlayerState::ThrowKunai, world);
         return true;
     }
-    if (!youngMode_ && in->consumeBuffered(GameAction::Iaijutsu) &&
-        stamina_ >= 28.0f * swordStaminaMul_ && grounded_) {
+    if (!youngMode_ && focusUnlocked_ && in->consumeBuffered(GameAction::Iaijutsu) &&
+        focus_ >= 2.0f * kFocusPerBlock && stamina_ >= 15.0f * swordStaminaMul_ && grounded_) {
         enterState(PlayerState::IaijutsuCharge, world);
         return true;
     }
@@ -514,8 +567,10 @@ bool Player::tryStartCombatAction(WorldContext& world) {
             return true;
         }
     }
-    if (in->consumeBuffered(GameAction::Heal)) {
+    if (in->consumeBuffered(GameAction::Heal) && !youngMode_ && focusUnlocked_ &&
+        grounded_ && hp_ < maxHp_ && focus_ >= kFocusPerBlock) {
         healWithGourd(world);
+        return true;
     }
     return false;
 }
@@ -538,6 +593,12 @@ void Player::updateActionState(float dt, WorldContext& world) {
         vel_.y = 0.0f;
         if (stateTimer_ >= stateDuration_) {
             vel_.x *= 0.4f;
+            if (world.findEnemyBehind) {
+                Vec2 enemyPos{};
+                if (world.findEnemyBehind(center(), facing_, 68.0f, 34.0f, enemyPos)) {
+                    facing_ = (enemyPos.x >= center().x) ? Direction::Right : Direction::Left;
+                }
+            }
             state_ = PlayerState::Idle;
         }
         return;
@@ -602,10 +663,33 @@ void Player::updateActionState(float dt, WorldContext& world) {
         return;
     }
 
+    if (state_ == PlayerState::Healing) {
+        vel_.x *= std::exp(-12.0f * dt);
+        float t = math::clamp(stateTimer_ / std::max(0.01f, stateDuration_), 0.0f, 1.0f);
+        int targetHp = static_cast<int>(std::round(math::lerp(healStartHp_, healPreviewHp_, t)));
+        int capHp = std::min(maxHp_, static_cast<int>(std::round(healPreviewHp_)));
+        hp_ = std::max(hp_, std::min(capHp, targetHp));
+        if (stateTimer_ >= stateDuration_) {
+            int gained = capHp - static_cast<int>(std::round(healStartHp_));
+            hp_ = capHp;
+            healPreviewHp_ = 0.0f;
+            healStartHp_ = 0.0f;
+            if (world.spawnFloatingText && gained > 0) {
+                world.spawnFloatingText({center().x, pos_.y - 12.0f},
+                                        "+" + std::to_string(gained) + " HP", {120, 245, 185, 255});
+            }
+            if (world.particles) {
+                world.particles->spawnShockwaveRing(center(), 24.0f, {115, 240, 185, 210}, 0.25f);
+            }
+            state_ = PlayerState::Idle;
+        }
+        return;
+    }
+
     if (state_ == PlayerState::IaijutsuDash) {
         afterimageTimer_ -= dt;
         if (afterimageTimer_ <= 0.0f && world.particles && spriteSheet_) {
-            afterimageTimer_ = 0.03f;
+            afterimageTimer_ = 0.018f;
             SDL_Rect src = animator_.currentSourceRect();
             Vec2 drawTL{pos_.x + size_.x * 0.5f - src.w * 0.5f,
                         pos_.y + size_.y - static_cast<float>(src.h - spriteFootOffsetY_)};
@@ -637,6 +721,7 @@ void Player::updateActionState(float dt, WorldContext& world) {
             }
             int healAmt = 15 + lifestealOnFinish_;
             hp_ = std::min(maxHp_, hp_ + healAmt);
+            addFocus(65.0f);
             incrementCombo();
             world.requestHitstop(0.11f);
             if (world.camera) {
@@ -671,15 +756,17 @@ void Player::updateActionState(float dt, WorldContext& world) {
                 if (!deflectedDuringGuard_) {
                     parryMashCount_ = std::min(3, parryMashCount_ + 1);
                     parryMashDecayTimer_ = 0.50f;
+                    parryPenalizedThisGuard_ = true;
                 }
                 enterState(PlayerState::Guard, world);
                 return;
             }
             // Keep quick parry taps committed through the active parry window
             if (!in->isDown(GameAction::ParryBlock) && parryWindowTimer_ <= 0.0f) {
-                if (!deflectedDuringGuard_) {
+                if (!deflectedDuringGuard_ && !parryPenalizedThisGuard_) {
                     parryMashCount_ = std::min(3, parryMashCount_ + 1);
                     parryMashDecayTimer_ = 0.50f;
+                    parryPenalizedThisGuard_ = true;
                 }
                 state_ = PlayerState::Idle;
                 return;
@@ -852,8 +939,17 @@ void Player::update(float dt, WorldContext& world) {
 
     if (world.tileMap && invincibleTimer_ <= 0.0f) {
         TileType hz;
-        if (world.tileMap->overlapsHazard(bounds(), &hz)) {
-            onHurt(18, 12.0f, {0.0f, -155.0f}, false, world);
+        float hazardCenterX = center().x;
+        if (world.tileMap->overlapsHazard(bounds(), &hz, &hazardCenterX)) {
+            float awayDir = 0.0f;
+            if (std::abs(vel_.x) > 8.0f) {
+                awayDir = (vel_.x > 0.0f) ? -1.0f : 1.0f;
+            } else if (std::abs(center().x - hazardCenterX) > 0.5f) {
+                awayDir = (center().x >= hazardCenterX) ? 1.0f : -1.0f;
+            } else {
+                awayDir = (facing_ == Direction::Right) ? -1.0f : 1.0f;
+            }
+            onHurt(18, 12.0f, {awayDir * 140.0f, -175.0f}, false, world);
         }
     }
 
@@ -867,6 +963,8 @@ void Player::render(SDL_Renderer* renderer, const Camera2D& camera) const {
     }
     if (state_ == PlayerState::IaijutsuCharge || riposteWindowTimer_ > 0.0f) {
         tint = trailColor_;
+    } else if (state_ == PlayerState::Healing) {
+        tint = {155, 250, 210, 255};
     }
     renderSprite(renderer, camera, tint);
 }

@@ -49,7 +49,9 @@ void TileMap::buildFromRows(const std::vector<std::string>& rows, ChapterTheme t
                 if (!hasAboveSolid && theme == ChapterTheme::Market && (tx % 7 == 3 || tx % 7 == 4)) col = 2;
                 setCell(tx, ty, {TileType::Solid, col, themeRow});
             } else if (ch == '=') {
-                int col = (theme == ChapterTheme::Fortress) ? 4 : (theme == ChapterTheme::Sanctum ? 2 : 3);
+                int col = (theme == ChapterTheme::Fortress || theme == ChapterTheme::Pagoda)
+                    ? 4
+                    : (theme == ChapterTheme::Sanctum ? 2 : 3);
                 setCell(tx, ty, {TileType::OneWay, col, themeRow});
             } else if (ch == '^') {
                 setCell(tx, ty, {TileType::HazardSpikes, 2, 3});
@@ -168,21 +170,30 @@ bool TileMap::resolveVertical(Rect& box, Vec2& vel, bool dropThroughOneWay) cons
     return grounded;
 }
 
-bool TileMap::overlapsHazard(const Rect& box, TileType* outHazardType) const {
+bool TileMap::overlapsHazard(const Rect& box, TileType* outHazardType, float* outHazardCenterX) const {
     int leftTile = static_cast<int>(std::floor((box.x + 2.0f) / TILE_SIZE));
     int rightTile = static_cast<int>(std::floor((box.right() - 2.0f) / TILE_SIZE));
     int topTile = static_cast<int>(std::floor((box.y + 4.0f) / TILE_SIZE));
     int botTile = static_cast<int>(std::floor((box.bottom() - 1.0f) / TILE_SIZE));
+    bool found = false;
+    float sumX = 0.0f;
+    int count = 0;
     for (int ty = topTile; ty <= botTile; ++ty) {
         for (int tx = leftTile; tx <= rightTile; ++tx) {
             TileType tt = cellAt(tx, ty).type;
             if (tt == TileType::HazardSpikes || tt == TileType::HazardFire) {
-                if (outHazardType) *outHazardType = tt;
-                return true;
+                if (!found && outHazardType) *outHazardType = tt;
+                found = true;
+                sumX += (static_cast<float>(tx) + 0.5f) * TILE_SIZE;
+                ++count;
+                if (!outHazardCenterX) return true;
             }
         }
     }
-    return false;
+    if (found && outHazardCenterX) {
+        *outHazardCenterX = sumX / static_cast<float>(count);
+    }
+    return found;
 }
 
 void TileMap::update(float dt) {

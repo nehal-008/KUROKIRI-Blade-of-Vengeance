@@ -2,6 +2,7 @@
 
 #include "combat/CombatSystem.hpp"
 #include "combat/HitboxManager.hpp"
+#include "core/SaveManager.hpp"
 #include "cutscene/CutsceneDirector.hpp"
 #include "entities/Boss.hpp"
 #include "entities/Entity.hpp"
@@ -23,6 +24,8 @@ namespace kurokiri {
 class GameplayState : public GameState {
 public:
     explicit GameplayState(std::string chapterPath);
+    void applyLoadedSave(const SaveData& data);
+    void autoSave(Engine& engine);
 
     void onEnter(Engine& engine) override;
     void onExit(Engine& engine) override;
@@ -38,10 +41,22 @@ public:
     int guidedComboStep() const { return comboStep_; }
     int guidedGuardStep() const { return guardStep_; }
     int guidedParryStep() const { return parryStep_; }
+    int guidedDodgeStep() const { return dodgeStep_; }
     float currentTimeScale() const { return timeScale_; }
     bool isBossTriggered() const { return bossTriggered_; }
     const std::vector<std::unique_ptr<Entity>>& entities() const { return entities_; }
     const std::vector<Projectile>& projectiles() const { return projectiles_; }
+    const TileMap& tileMap() const { return tileMap_; }
+    bool isControlsOverlayVisible() const { return showControlsOverlay_; }
+    float checkpointBannerTimer() const { return checkpointBannerTimer_; }
+    bool isHealTipActive() const { return healTipTimer_ > 0.0f; }
+    std::size_t tutorialCount() const { return tutorialProgress_.size(); }
+    int tutorialProgressCount(std::size_t idx) const {
+        return idx < tutorialProgress_.size() ? tutorialProgress_[idx].count : 0;
+    }
+    bool isTutorialCompleted(std::size_t idx) const {
+        return idx < tutorialProgress_.size() && tutorialProgress_[idx].completed;
+    }
     std::vector<Projectile>& mutableProjectiles() { return projectiles_; }
     std::vector<std::unique_ptr<Entity>>& mutableEntities() { return entities_; }
     Player& mutablePlayer() { return player_; }
@@ -52,7 +67,7 @@ protected:
     virtual void renderPostWorldOverlay(Engine& engine, SDL_Renderer* renderer);
 
     void loadChapter(Engine& engine);
-    void respawnAtCheckpoint(Engine& engine);
+    void respawnAtCheckpoint(Engine& engine, bool forceReload = false);
     void startCutsceneFromFile(Engine& engine, const std::string& path);
     Entity* findEntityById(const std::string& id) const;
     CutsceneContext makeCutsceneContext(Engine& engine);
@@ -96,6 +111,11 @@ protected:
     float checkpointBannerTimer_ = 0.0f;
     float bossRewardBannerTimer_ = 0.0f;
     float postureInfographicTimer_ = 0.0f;
+    float healTipTimer_ = 0.0f;
+    float saveToastTimer_ = 0.0f;
+    bool hasPendingSave_ = false;
+    SaveData pendingSave_{};
+    bool resumedFromSave_ = false;
     std::string bossRewardHeadline_;
     std::string bossRewardDetail_;
     bool nearShrine_ = false;

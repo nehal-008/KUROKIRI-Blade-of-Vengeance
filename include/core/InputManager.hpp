@@ -3,6 +3,7 @@
 #include "core/Types.hpp"
 #include <SDL2/SDL.h>
 #include <array>
+#include <string>
 #include <vector>
 
 namespace kurokiri {
@@ -33,6 +34,14 @@ public:
     bool isActionAllowed(GameAction action) const;
     bool anyFilteredActionJustPressed() const;
 
+    // Text-entry capture for player name prompt (preserves '\b' backspace in event order)
+    void beginTextInput();
+    void endTextInput();
+    bool isTextInputActive() const { return textInputActive_; }
+    std::string consumeTextInput();
+    bool consumeTextSubmit();
+    bool consumeTextCancel();
+
 private:
     static constexpr std::size_t kActionCount = static_cast<std::size_t>(GameAction::Count);
 
@@ -43,12 +52,18 @@ private:
     std::array<bool, kActionCount> current_{};
     std::array<bool, kActionCount> previous_{};
     std::array<bool, kActionCount> virtualState_{};
+    std::array<bool, kActionCount> latchedPress_{};
     std::array<float, kActionCount> bufferTimers_{};
     bool useVirtualOnly_ = false;
 
     bool filterEnabled_ = false;
     GameAction allowed1_ = GameAction::Count;
     GameAction allowed2_ = GameAction::Count;
+
+    bool textInputActive_ = false;
+    std::string textQueue_;
+    bool textSubmit_ = false;
+    bool textCancel_ = false;
 };
 
 } // namespace kurokiri

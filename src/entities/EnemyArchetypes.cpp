@@ -17,7 +17,7 @@ FootSoldier::FootSoldier() : Enemy(EnemyArchetype::FootSoldier) {
     cfg_.maxHp = 85;
     cfg_.maxPosture = 75.0f;
     cfg_.moveSpeed = 88.0f;
-    cfg_.aggroRange = 225.0f;
+    cfg_.aggroRange = 170.0f;
     cfg_.preferredRange = 32.0f;
     cfg_.windupTime = 0.34f;
     cfg_.attackTime = 0.38f;
@@ -91,8 +91,8 @@ RangedEnemy::RangedEnemy(bool isGunner)
     cfg_.maxHp = isGunner ? 80 : 65;
     cfg_.maxPosture = isGunner ? 60.0f : 50.0f;
     cfg_.moveSpeed = isGunner ? 78.0f : 72.0f;
-    cfg_.aggroRange = 285.0f;
-    cfg_.preferredRange = 215.0f;
+    cfg_.aggroRange = 205.0f;
+    cfg_.preferredRange = 160.0f;
     cfg_.minRange = 76.0f;
     cfg_.windupTime = isGunner ? 0.50f : 0.42f;
     cfg_.attackTime = isGunner ? 0.26f : 0.44f;
@@ -176,7 +176,7 @@ ArmoredBrute::ArmoredBrute() : Enemy(EnemyArchetype::ArmoredBrute) {
     cfg_.maxHp = 175;
     cfg_.maxPosture = 135.0f;
     cfg_.moveSpeed = 62.0f;
-    cfg_.aggroRange = 220.0f;
+    cfg_.aggroRange = 170.0f;
     cfg_.preferredRange = 40.0f;
     cfg_.windupTime = 0.48f;
     cfg_.attackTime = 0.46f;
@@ -244,7 +244,7 @@ DualAssassin::DualAssassin() : Enemy(EnemyArchetype::DualAssassin) {
     cfg_.maxHp = 110;
     cfg_.maxPosture = 90.0f;
     cfg_.moveSpeed = 132.0f;
-    cfg_.aggroRange = 250.0f;
+    cfg_.aggroRange = 175.0f;
     cfg_.preferredRange = 36.0f;
     cfg_.windupTime = 0.28f;
     cfg_.attackTime = 0.56f;
@@ -271,7 +271,13 @@ void DualAssassin::decideAttackPattern(WorldContext& world) {
         if (world.particles) world.particles->spawnDust(center(), 8, 45.0f);
         float targetX = world.player->center().x +
             (pos_.x < world.player->position().x ? 26.0f : -26.0f);
-        pos_.x = math::clamp(targetX, 24.0f, world.tileMap ? world.tileMap->worldWidth() - 40.0f : 1800.0f);
+        float minX = 24.0f;
+        float maxX = world.tileMap ? world.tileMap->worldWidth() - 40.0f : 1800.0f;
+        if (world.bossArenaActive && world.arenaMaxX > world.arenaMinX) {
+            minX = world.arenaMinX + 4.0f;
+            maxX = std::max(minX, world.arenaMaxX - size_.x - 4.0f);
+        }
+        pos_.x = math::clamp(targetX, minX, maxX);
         facing_ = (world.player->center().x >= center().x) ? Direction::Right : Direction::Left;
         if (world.particles) world.particles->spawnDust(center(), 8, 45.0f);
     }

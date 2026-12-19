@@ -3,6 +3,7 @@
 #include "core/AudioManager.hpp"
 #include "core/InputManager.hpp"
 #include "core/ResourceManager.hpp"
+#include "core/SaveManager.hpp"
 #include "core/Types.hpp"
 #include <SDL2/SDL.h>
 #include <memory>
@@ -37,8 +38,13 @@ public:
     const CampaignStats& stats() const { return stats_; }
     PlayerProgression& progression() { return progression_; }
     const PlayerProgression& progression() const { return progression_; }
+    SaveManager& saves() { return saves_; }
+    const SaveManager& saves() const { return saves_; }
+    int activeSaveSlot() const { return activeSaveSlot_; }
+    void setActiveSaveSlot(int slot) { activeSaveSlot_ = slot; }
 
     void resetStats();
+    void startNewCampaign(int slot, const std::string& name, Difficulty diff);
     void toggleFullscreen();
     bool isFullscreen() const { return fullscreen_; }
     void cycleWindowResolution(int delta);
@@ -65,6 +71,8 @@ private:
     std::unique_ptr<BitmapFont> font_;
     CampaignStats stats_;
     PlayerProgression progression_;
+    SaveManager saves_;
+    int activeSaveSlot_ = -1;
 
     bool initialized_ = false;
     bool running_ = false;

@@ -111,6 +111,19 @@ void CombatSystem::resolveHitboxes(Player& player,
                         else if (hb.data.isIaijutsu) world.onTutorialEvent("iaijutsu");
                         else if (hb.data.breaksGuard) world.onTutorialEvent("heavy");
                     }
+                    if (hb.data.isIaijutsu) {
+                        if (world.spawnFloatingText) {
+                            world.spawnFloatingText({target->center().x, target->position().y - 18.0f},
+                                                    "IAIJUTSU!", {125, 245, 255, 255});
+                        }
+                        if (world.particles) {
+                            world.particles->spawnShockwaveRing(clashPos, 30.0f, {125, 245, 255, 235}, 0.28f);
+                        }
+                    } else if (hb.data.isHeavy || hb.data.isRiposte) {
+                        player.addFocus(14.0f);
+                    } else if (!hb.data.isExecution) {
+                        player.addFocus(6.0f);
+                    }
                     if (hb.data.isRiposte && riposteHeal > 0) {
                         player.healDirect(riposteHeal);
                         if (world.spawnFloatingText) {

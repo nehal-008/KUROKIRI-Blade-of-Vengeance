@@ -67,6 +67,7 @@ public:
 
     void setSpawnAnchor(Vec2 anchor) { pos_ = anchor; spawnAnchor_ = anchor; }
     void setPatrolRange(float r) { patrolRange_ = r; }
+    void applyDifficulty(const DifficultyConfig& cfg);
     void setFlashbackWeakened() {
         cfg_.maxHp = 38;
         hp_ = 38;
@@ -141,6 +142,8 @@ protected:
     bool isCounterAttack_ = false;
 
     bool isTrainingDoll_ = false;
+    bool difficultyApplied_ = false;
+    float enemyWindupMul_ = 1.0f;
     std::string dollRole_;
     float reviveTimer_ = 0.0f;
     bool firstRoundGuidedDone_ = false;

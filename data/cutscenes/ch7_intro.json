@@ -49,12 +49,12 @@
     },
     {
       "type": "dialogue",
-      "speaker": "KENJI",
+      "speaker": "{PLAYER_UPPER}",
       "portrait": "kenji",
       "emotion": "calm",
       "side": "left",
       "voice": "hero",
-      "text": "The high storm ramparts above Kurokawa. Kurogane's elite Scarlet Guard awaits\u2014every parry, kunai, and sword upgrade matters now!"
+      "text": "The high storm ramparts above Kurokawa. Kurogane's elite Scarlet Guard awaits - every parry, kunai, and sword upgrade matters now!"
     },
     {
       "type": "letterbox",

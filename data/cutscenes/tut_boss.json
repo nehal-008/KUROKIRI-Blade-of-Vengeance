@@ -29,11 +29,11 @@
       "emotion": "calm",
       "side": "right",
       "voice": "elder",
-      "text": "You have walked every trial, Kenji. Now prove your parry and blade against your master\u2014hold nothing back!"
+      "text": "You have walked every trial, {PLAYER}. Now prove your parry and blade against your master - hold nothing back!"
     },
     {
       "type": "dialogue",
-      "speaker": "KENJI",
+      "speaker": "{PLAYER_UPPER}",
       "portrait": "kenji",
       "emotion": "angry",
       "side": "left",

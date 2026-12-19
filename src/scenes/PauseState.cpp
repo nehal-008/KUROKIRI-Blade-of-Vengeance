@@ -29,6 +29,31 @@ void PauseState::handleInput(Engine& engine) {
         return;
     }
 
+    if (screen_ == SubScreen::Difficulty) {
+        if (in.justPressed(GameAction::Cancel) || in.justPressed(GameAction::Pause)) {
+            screen_ = SubScreen::Main;
+            engine.audio().playSound("assets/audio/sfx_ui_move.wav");
+            return;
+        }
+        if (in.justPressed(GameAction::MenuUp) || in.justPressed(GameAction::MoveLeft)) {
+            difficultyIndex_ = (difficultyIndex_ + 2) % 3;
+            engine.audio().playSound("assets/audio/sfx_ui_move.wav");
+        }
+        if (in.justPressed(GameAction::MenuDown) || in.justPressed(GameAction::MoveRight)) {
+            difficultyIndex_ = (difficultyIndex_ + 1) % 3;
+            engine.audio().playSound("assets/audio/sfx_ui_move.wav");
+        }
+        if (in.justPressed(GameAction::Confirm)) {
+            Difficulty chosen = static_cast<Difficulty>(difficultyIndex_);
+            engine.progression().setDifficulty(chosen);
+            engine.audio().playSound("assets/audio/sfx_ui_confirm.wav");
+            // Do NOT auto-save; reset boss & return to last attuned shrine immediately
+            engine.scenes().addPendingRestartFlags(PendingRestartFlag::ResetToShrine);
+            engine.scenes().popState();
+        }
+        return;
+    }
+
     if (screen_ == SubScreen::Controls) {
         if (in.justPressed(GameAction::Confirm) || in.justPressed(GameAction::Cancel) ||
             in.justPressed(GameAction::Pause)) {
@@ -60,14 +85,17 @@ void PauseState::handleInput(Engine& engine) {
             settingsMenu_.reset();
             screen_ = SubScreen::Options;
         } else if (selected_ == 3) {
-            engine.scenes().setPendingRestartMode(1);
+            engine.scenes().addPendingRestartFlags(PendingRestartFlag::RespawnCheckpoint);
             engine.scenes().popState();
         } else if (selected_ == 4) {
-            engine.scenes().setPendingRestartMode(2);
+            engine.scenes().addPendingRestartFlags(PendingRestartFlag::RestartChapter);
             engine.scenes().popState();
         } else if (selected_ == 5) {
             screen_ = SubScreen::Controls;
         } else if (selected_ == 6) {
+            difficultyIndex_ = static_cast<int>(engine.progression().difficulty);
+            screen_ = SubScreen::Difficulty;
+        } else if (selected_ == 7) {
             engine.scenes().clearAndSet(std::make_unique<TitleState>());
         }
     }
@@ -87,20 +115,57 @@ void PauseState::render(Engine& engine, SDL_Renderer* renderer) {
         return;
     }
 
+    if (screen_ == SubScreen::Difficulty) {
+        SDL_Rect box{VIRTUAL_WIDTH / 2 - 148, 42, 296, 184};
+        SDL_SetRenderDrawColor(renderer, 16, 14, 24, 242);
+        SDL_RenderFillRect(renderer, &box);
+        SDL_SetRenderDrawColor(renderer, 205, 165, 95, 255);
+        SDL_RenderDrawRect(renderer, &box);
+
+        font.drawText(renderer, "DIFFICULTY", VIRTUAL_WIDTH / 2, 54,
+                      {255, 215, 130, 255}, 2, TextAlign::Center);
+        const char* labels[] = {"BEGINNER", "RONIN", "IMPOSSIBLE"};
+        const char* descs[] = {
+            "Forgiving parry, +40% Focus, softer foes (+46 HP)",
+            "Intended challenge, balanced parry & Focus (+38 HP)",
+            "Tight parry, -20% Focus, fierce foes (+30 HP)"
+        };
+        int y = 88;
+        for (int i = 0; i < 3; ++i) {
+            bool sel = (i == difficultyIndex_);
+            Color c = sel ? Color{255, 220, 115, 255} : Color{205, 208, 220, 255};
+            std::string tag = (static_cast<int>(engine.progression().difficulty) == i) ? " [CURRENT]" : "";
+            std::string line = (sel ? "> " : "  ") + std::string(labels[i]) + tag;
+            font.drawText(renderer, line, VIRTUAL_WIDTH / 2, y, c, 1, TextAlign::Center);
+            if (sel) {
+                font.drawText(renderer, descs[i], VIRTUAL_WIDTH / 2, y + 12,
+                              {175, 205, 235, 235}, 1, TextAlign::Center);
+            }
+            y += 28;
+        }
+        font.drawWrapped(renderer, "Switching resets boss & returns to last shrine (not auto-saved).",
+                         box.x + 14, 178, box.w - 28, {255, 135, 115, 240}, 1);
+        font.drawText(renderer, "[ENTER] Apply   [ESC] Cancel", VIRTUAL_WIDTH / 2, 208,
+                      {210, 195, 145, 230}, 1, TextAlign::Center);
+        return;
+    }
+
     if (screen_ == SubScreen::Controls) {
         CombatGuide::render(engine, renderer, "[PRESS ENTER OR ESC TO BACK]");
         return;
     }
 
-    SDL_Rect box{VIRTUAL_WIDTH / 2 - 106, 36, 212, 196};
+    SDL_Rect box{VIRTUAL_WIDTH / 2 - 110, 30, 220, 212};
     SDL_SetRenderDrawColor(renderer, 16, 14, 24, 238);
     SDL_RenderFillRect(renderer, &box);
     SDL_SetRenderDrawColor(renderer, 185, 55, 70, 255);
     SDL_RenderDrawRect(renderer, &box);
 
-    font.drawText(renderer, "PAUSED", VIRTUAL_WIDTH / 2, 48, {255, 215, 130, 255}, 2, TextAlign::Center);
+    font.drawText(renderer, "PAUSED", VIRTUAL_WIDTH / 2, 40, {255, 215, 130, 255}, 2, TextAlign::Center);
+    std::string diffBadge = std::string(getDifficultyConfig(engine.progression().difficulty).label);
+    font.drawText(renderer, diffBadge, box.x + box.w - 8, 36, {185, 210, 240, 210}, 1, TextAlign::Right);
 
-    int y = 80;
+    int y = 68;
     for (int i = 0; i < static_cast<int>(items_.size()); ++i) {
         bool sel = (i == selected_);
         Color c = sel ? Color{255, 220, 115, 255} : Color{205, 208, 220, 255};
@@ -108,7 +173,7 @@ void PauseState::render(Engine& engine, SDL_Renderer* renderer) {
         font.drawText(renderer, label, VIRTUAL_WIDTH / 2, y, c, 1, TextAlign::Center);
         y += 17;
     }
-    font.drawText(renderer, "[Enter] Select   [Esc] Resume", VIRTUAL_WIDTH / 2, 212,
+    font.drawText(renderer, "[Enter] Select   [Esc] Resume", VIRTUAL_WIDTH / 2, 224,
                   {180, 175, 165, 210}, 1, TextAlign::Center);
 }
 

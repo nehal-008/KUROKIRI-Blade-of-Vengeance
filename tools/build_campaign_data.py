@@ -46,7 +46,7 @@ def make_boss_cutscene(speaker, portrait, voice, actor_id, line_boss, line_kenji
             {"type": "camera_zoom", "zoom": 1.28, "duration": 0.55, "wait": False},
             {"type": "dialogue", "speaker": speaker, "portrait": portrait, "emotion": emotion, "side": "right",
              "voice": voice, "text": line_boss},
-            {"type": "dialogue", "speaker": "KENJI", "portrait": "kenji", "emotion": "angry", "side": "left",
+            {"type": "dialogue", "speaker": "{PLAYER_UPPER}", "portrait": "kenji", "emotion": "angry", "side": "left",
              "voice": "hero", "text": line_kenji},
             {"type": "play_anim", "actor": "player", "anim": "guard", "duration": 0.25, "wait": False},
             {"type": "camera_follow", "zoom": 1.0, "duration": 0.4},
@@ -72,7 +72,7 @@ def make_intro_cutscene(title, subtitle, music, ambient, text, rain=None, sakura
     if lightning: w["lightning"] = True
     if len(w) > 1:
         actions.append(w)
-    actions.append({"type": "dialogue", "speaker": "KENJI", "portrait": "kenji", "emotion": "calm",
+    actions.append({"type": "dialogue", "speaker": "{PLAYER_UPPER}", "portrait": "kenji", "emotion": "calm",
                     "side": "left", "voice": "hero", "text": text})
     actions.append({"type": "letterbox", "ratio": 0.0, "duration": 0.35, "wait": True})
     return {"actions": actions}
@@ -84,7 +84,7 @@ def make_outro_cutscene(speaker, portrait, voice, boss_line, kenji_line, emotion
             {"type": "letterbox", "ratio": 0.13, "duration": 0.35},
             {"type": "dialogue", "speaker": speaker, "portrait": portrait, "emotion": emotion,
              "side": "right", "voice": voice, "text": boss_line},
-            {"type": "dialogue", "speaker": "KENJI", "portrait": "kenji", "emotion": "calm",
+            {"type": "dialogue", "speaker": "{PLAYER_UPPER}", "portrait": "kenji", "emotion": "calm",
              "side": "left", "voice": "hero", "text": kenji_line},
             {"type": "fade", "alpha": 1.0, "color": [0, 0, 0], "duration": 0.7, "wait": True}
         ]
@@ -108,8 +108,8 @@ def build_cutscenes():
                 {"type": "camera_pan", "target": "renjiro", "duration": 0.9},
                 {"type": "camera_zoom", "zoom": 1.25, "duration": 0.55, "wait": False},
                 {"type": "dialogue", "speaker": "MASTER RENJIRO", "portrait": "renjiro", "emotion": "calm", "side": "right", "voice": "elder",
-                 "text": "Hold your wooden blade steady, Kenji. A samurai's strength is born in stillness, never anger."},
-                {"type": "dialogue", "speaker": "YOUNG KENJI", "portrait": "young_kenji", "emotion": "smirk", "side": "left", "voice": "hero",
+                 "text": "Hold your wooden blade steady, {PLAYER}. A samurai's strength is born in stillness, never anger."},
+                {"type": "dialogue", "speaker": "YOUNG {PLAYER_UPPER}", "portrait": "young_kenji", "emotion": "smirk", "side": "left", "voice": "hero",
                  "text": "Yes, Father! One day I will guard this estate beside you!"},
                 {"type": "weather", "rain": 1.0, "ember": 0.8, "lightning": True},
                 {"type": "camera_shake", "trauma": 0.65},
@@ -130,7 +130,7 @@ def build_cutscenes():
                 {"type": "dialogue", "speaker": "LORD KUROGANE", "portrait": "kurogane", "emotion": "smirk", "side": "right", "voice": "boss",
                  "text": "Stubborn to the last breath, Renjiro. Refuse the syndicate again, and your house turns to ash."},
                 {"type": "dialogue", "speaker": "MASTER RENJIRO", "portrait": "renjiro", "emotion": "angry", "side": "left", "voice": "elder",
-                 "text": "Better ashes than kneeling to blood-stained tyrants! Run, Kenji—remember who we are!"},
+                 "text": "Better ashes than kneeling to blood-stained tyrants! Run, {PLAYER} - remember who we are!"},
                 {"type": "weather", "lightning": True, "ember": 1.0},
                 {"type": "parallel", "actions": [
                     {"type": "move_entity", "actor": "boss_kurogane", "x": 1365, "speed": 215, "wait": True},
@@ -139,12 +139,12 @@ def build_cutscenes():
                 {"type": "camera_shake", "trauma": 0.85},
                 {"type": "audio", "sfx": "assets/audio/sfx_execution.wav"},
                 {"type": "play_anim", "actor": "renjiro", "anim": "death", "duration": 0.65, "wait": True},
-                {"type": "dialogue", "speaker": "YOUNG KENJI", "portrait": "young_kenji", "emotion": "shocked", "side": "left", "voice": "hero",
+                {"type": "dialogue", "speaker": "YOUNG {PLAYER_UPPER}", "portrait": "young_kenji", "emotion": "shocked", "side": "left", "voice": "hero",
                  "text": "FATHER! NO!!"},
                 {"type": "dialogue", "speaker": "LORD KUROGANE", "portrait": "kurogane", "emotion": "calm", "side": "right", "voice": "boss",
                  "text": "Let the boy live with his scar. Fear is a finer chain than iron."},
                 {"type": "fade", "alpha": 1.0, "color": [12, 4, 8], "duration": 0.9, "wait": True},
-                {"type": "dialogue", "speaker": "KENJI (12 YEARS LATER)", "portrait": "kenji", "emotion": "angry", "side": "left", "voice": "hero",
+                {"type": "dialogue", "speaker": "{PLAYER_UPPER} (12 YEARS LATER)", "portrait": "kenji", "emotion": "angry", "side": "left", "voice": "hero",
                  "text": "Hermit Tatsuya pulled me from the ashes and forged my discipline. Today, my training ends."}
             ]
         },
@@ -160,22 +160,36 @@ def build_cutscenes():
                 ]},
                 {"type": "weather", "sakura": 0.85},
                 {"type": "dialogue", "speaker": "HERMIT TATSUYA", "portrait": "tatsuya", "emotion": "calm", "side": "right", "voice": "elder",
-                 "text": "Three karakuri training dolls await in this courtyard. Time will slow on your first strike against each—practice endlessly until every parry and break is instinct, then face me."},
+                 "text": "Four karakuri training dolls await in this courtyard. Time will slow on your first strike against each - practice endlessly until every parry, guard-break, and red-glint dodge is instinct, then face me."},
                 {"type": "letterbox", "ratio": 0.0, "duration": 0.35, "wait": True}
             ]
         },
         "tut_boss.json": make_boss_cutscene(
             "HERMIT TATSUYA", "tatsuya", "elder", "boss_tatsuya",
-            "You have walked every trial, Kenji. Now prove your parry and blade against your master—hold nothing back!",
+            "You have walked every trial, {PLAYER}. Now prove your parry and blade against your master - hold nothing back!",
             "Thank you for twelve years of discipline, Master Tatsuya. Draw your steel!",
             "calm"
         ),
-        "tut_outro.json": make_outro_cutscene(
-            "HERMIT TATSUYA", "tatsuya", "elder",
-            "Magnificent... Your posture did not waver once. Kurokawa's alleys await below. Dismantle Kurogane's captains one by one.",
-            "I will not dishonor Father's name—or your lessons. Farewell, Master.",
-            "smirk"
-        ),
+        "tut_outro.json": {
+            "actions": [
+                {"type": "letterbox", "ratio": 0.13, "duration": 0.35, "wait": True},
+                {"type": "camera_pan", "target": "boss_tatsuya", "duration": 0.55},
+                {"type": "dialogue", "speaker": "HERMIT TATSUYA", "portrait": "tatsuya", "emotion": "smirk", "side": "right", "voice": "elder",
+                 "text": "Magnificent... Your posture did not waver once. You are ready to receive what I have kept sealed within our style."},
+                {"type": "weather", "sakura": 1.35},
+                {"type": "audio", "sfx": "assets/audio/sfx_heal.wav"},
+                {"type": "camera_pan", "target": "player", "duration": 0.6},
+                {"type": "camera_zoom", "zoom": 1.24, "duration": 0.5, "wait": False},
+                {"type": "dialogue", "speaker": "HERMIT TATSUYA", "portrait": "tatsuya", "emotion": "calm", "side": "right", "voice": "elder",
+                 "text": "Listen closely, {PLAYER}. This ancient art is Zanshin - the focused spirit. Parries and disciplined steel fill it; it never comes freely."},
+                {"type": "dialogue", "speaker": "HERMIT TATSUYA", "portrait": "tatsuya", "emotion": "calm", "side": "right", "voice": "elder",
+                 "text": "Spend one vessel of Focus [H] to mend your wounds, or save two to unleash a secret quick-draw [E] when the time comes."},
+                {"type": "audio", "sfx": "assets/audio/sfx_unsheathe.wav"},
+                {"type": "dialogue", "speaker": "{PLAYER_UPPER}", "portrait": "kenji", "emotion": "calm", "side": "left", "voice": "hero",
+                 "text": "I can feel it steadying my breath... I will not dishonor Father's name, or your lessons. Farewell, Master."},
+                {"type": "fade", "alpha": 1.0, "color": [0, 0, 0], "duration": 0.75, "wait": True}
+            ]
+        },
 
         # Ch 1: Alleys
         "ch1_intro.json": make_intro_cutscene(
@@ -202,7 +216,7 @@ def build_cutscenes():
         ),
         "ch2_boss.json": make_boss_cutscene(
             "CAPTAIN JIN", "jin", "boss", "boss_jin",
-            "You sliced through Goro's thugs and dodged our bows? Impressive—but no one crosses these docks alive!",
+            "You sliced through Goro's thugs and dodged our bows? Impressive - but no one crosses these docks alive!",
             "Your smugglers' harbor ends here, Jin. Draw your twin blades."
         ),
         "ch2_outro.json": make_outro_cutscene(
@@ -224,14 +238,14 @@ def build_cutscenes():
         ),
         "ch3_outro.json": make_outro_cutscene(
             "KAGERO HAYATE", "kagero", "boss",
-            "To parry even my blades in mid-blink... Cross the Bamboo Fog Ravine if you dare—Kuma Bo crushes all challengers.",
+            "To parry even my blades in mid-blink... Cross the Bamboo Fog Ravine if you dare - Kuma Bo crushes all challengers.",
             "No brute stands between me and the Corrupted Dojo."
         ),
 
         # Ch 4: Bamboo Fog Ravine
         "ch4_intro.json": make_intro_cutscene(
             "CHAPTER IV", "BAMBOO FOG RAVINE", "assets/audio/bgm_dojo.wav", "assets/audio/sfx_rain.wav",
-            "Armored O-Yoroi brutes guard the mountain bridges. Their RED-GLINT slams cannot be parried—dodge through with Shift/V and strike back!",
+            "Armored O-Yoroi brutes guard the mountain bridges. Their RED-GLINT slams cannot be parried - dodge through with Shift/V and strike back!",
             rain=0.45, sakura=0.55
         ),
         "ch4_boss.json": make_boss_cutscene(
@@ -248,12 +262,12 @@ def build_cutscenes():
         # Ch 5: Corrupted Dojo
         "ch5_intro.json": make_intro_cutscene(
             "CHAPTER V", "THE CORRUPTED DOJO", "assets/audio/bgm_dojo.wav", "",
-            "Our family crest torn down, replaced by Kurogane's crimson banner. Forgive them, Father—I will cleanse this hall.",
+            "Our family crest torn down, replaced by Kurogane's crimson banner. Forgive them, Father - I will cleanse this hall.",
             ember=0.45
         ),
         "ch5_boss.json": make_boss_cutscene(
             "SENSEI DAICHI", "daichi", "elder", "boss_daichi",
-            "So young Kenji survived. Honorable ideals didn't save Master Renjiro. Power alone endures.",
+            "So young {PLAYER} survived. Honorable ideals didn't save Master Renjiro. Power alone endures.",
             "You spat on every lesson he taught us! Show me the blade you traded your honor for, Daichi!", "calm"
         ),
         "ch5_outro.json": make_outro_cutscene(
@@ -282,12 +296,12 @@ def build_cutscenes():
         # Ch 7: Tenshu Pagoda Ascent
         "ch7_intro.json": make_intro_cutscene(
             "CHAPTER VII", "TENSHU PAGODA ASCENT", "assets/audio/bgm_boss.wav", "assets/audio/sfx_rain.wav",
-            "The high storm ramparts above Kurokawa. Kurogane's elite Scarlet Guard awaits—every parry, kunai, and sword upgrade matters now!",
+            "The high storm ramparts above Kurokawa. Kurogane's elite Scarlet Guard awaits - every parry, kunai, and sword upgrade matters now!",
             rain=0.75, ember=0.8, lightning=True
         ),
         "ch7_boss.json": make_boss_cutscene(
             "LADY AKANE", "akane", "boss", "boss_akane",
-            "You tore through Goro, Kagero, Daichi, and Tetsuo... Yet you have never crossed blades with the Scarlet Viper!",
+            "You tore through Goro, Jin, Kagero, Kuma, Daichi, and Tetsuo... Yet you have never crossed blades with the Scarlet Viper!",
             "Step aside, Akane, or share the fate of your captains."
         ),
         "ch7_outro.json": make_outro_cutscene(
@@ -310,8 +324,8 @@ def build_cutscenes():
                 {"type": "camera_zoom", "zoom": 1.32, "duration": 0.65, "wait": False},
                 {"type": "weather", "lightning": True},
                 {"type": "dialogue", "speaker": "LORD KUROGANE", "portrait": "kurogane", "emotion": "smirk", "side": "right", "voice": "boss",
-                 "text": "Welcome, son of Renjiro. You carved through all seven of my captains—now face the storm that built this empire!"},
-                {"type": "dialogue", "speaker": "KENJI", "portrait": "kenji", "emotion": "angry", "side": "left", "voice": "hero",
+                 "text": "Welcome, son of Renjiro. You carved through all seven of my captains - now face the storm that built this empire!"},
+                {"type": "dialogue", "speaker": "{PLAYER_UPPER}", "portrait": "kenji", "emotion": "angry", "side": "left", "voice": "hero",
                  "text": "You murdered my father in fire and rain. Tonight, your syndicate burns with you!"},
                 {"type": "play_anim", "actor": "player", "anim": "iaijutsu_charge", "duration": 0.25, "wait": False},
                 {"type": "camera_follow", "zoom": 1.0, "duration": 0.4},
@@ -325,7 +339,7 @@ def build_cutscenes():
                 {"type": "camera_shake", "trauma": 0.75},
                 {"type": "camera_pan", "target": "boss_kurogane", "duration": 0.45},
                 {"type": "dialogue", "speaker": "LORD KUROGANE", "portrait": "kurogane", "emotion": "angry", "side": "right", "voice": "boss",
-                 "text": "Enough! Witness the true wrath of Kurogane—crimson storm, sever his soul!", "autoAdvance": 1.5},
+                 "text": "Enough! Witness the true wrath of Kurogane - crimson storm, sever his soul!", "autoAdvance": 1.5},
                 {"type": "camera_follow", "zoom": 1.0, "duration": 0.3},
                 {"type": "letterbox", "ratio": 0.0, "duration": 0.25, "wait": True}
             ]
@@ -340,8 +354,8 @@ def build_cutscenes():
                  "text": "Impossible... My blade... broken by a ghost of the past..."},
                 {"type": "camera_pan", "target": "player", "duration": 0.7},
                 {"type": "camera_zoom", "zoom": 1.35, "duration": 0.6, "wait": False},
-                {"type": "dialogue", "speaker": "KENJI", "portrait": "kenji", "emotion": "calm", "side": "left", "voice": "hero",
-                 "text": "The rain has stopped, Father. Your honor—and our name—are finally at peace."},
+                {"type": "dialogue", "speaker": "{PLAYER_UPPER}", "portrait": "kenji", "emotion": "calm", "side": "left", "voice": "hero",
+                 "text": "The rain has stopped, Father. Your honor, and our name, are finally at peace."},
                 {"type": "wait", "duration": 0.9},
                 {"type": "fade", "alpha": 1.0, "color": [0, 0, 0], "duration": 1.0, "wait": True}
             ]
@@ -360,7 +374,7 @@ def build_chapters():
     g0 = make_grid(100)
     put_str(g0, 12, 18, "=======")
     put_str(g0, 12, 42, "=======")
-    put_str(g0, 11, 66, "=======")
+    put_str(g0, 11, 64, "=====")
     for lc in (10, 26, 44, 62, 78, 92):
         put_str(g0, 8, lc, "L")
     for fc in (14, 34, 54, 74, 88):
@@ -387,19 +401,19 @@ def build_chapters():
     })
 
     # 1. Interactive Combat Tutorial Dojo (204 cols = 3264 px)
-    # 1. Stage 1: Hermit's Dojo (3 Core Training Dolls + Blacksmith Shrine + Hermit Tatsuya!)
-    gt = make_grid(150)
+    # 1. Stage 1: Hermit's Dojo (4 Core Training Dolls + Blacksmith Shrine + Hermit Tatsuya!)
+    gt = make_grid(176)
     put_str(gt, 12, 16, "======")
     put_str(gt, 12, 42, "======")
     put_str(gt, 11, 70, "=======")
-    put_str(gt, 14, 100, "S")  # Shrine before Hermit Tatsuya
-    put_str(gt, 11, 126, "=====")
-    for pc in (28, 56, 84, 112, 138):
+    put_str(gt, 11, 96, "=======")
+    put_str(gt, 14, 124, "S")  # Shrine before Hermit Tatsuya
+    for pc in (28, 56, 84, 112, 138, 164):
         for pr in range(6, 15):
             put_str(gt, pr, pc, "P")
-    for bc in (20, 48, 76, 130):
+    for bc in (20, 48, 76, 104, 156):
         put_str(gt, 7, bc, "B")
-    for fc in (60, 104):
+    for fc in (60, 118, 128):
         put_str(gt, 14, fc, "F")
     write_json(os.path.join(CH_DIR, "tutorial_dojo.json"), {
         "id": "tutorial", "index": 1,
@@ -412,13 +426,14 @@ def build_chapters():
         "bossCutscene": "data/cutscenes/tut_boss.json",
         "outroCutscene": "data/cutscenes/tut_outro.json",
         "nextChapter": "data/chapters/ch1_alleys.json",
-        "bossTriggerX": 1780, "arenaMinX": 1700, "arenaMaxX": 2368,
+        "bossTriggerX": 2160, "arenaMinX": 2080, "arenaMaxX": 2784,
         "mapRows": rows_to_strings(gt),
         "spawns": [
             {"id": "doll_1", "type": "doll_combo", "x": 340, "y": 210, "patrol": 16, "facing": "left"},
             {"id": "doll_2", "type": "doll_guard", "x": 720, "y": 210, "patrol": 16, "facing": "left"},
             {"id": "doll_3", "type": "doll_parry", "x": 1140, "y": 210, "patrol": 16, "facing": "left"},
-            {"id": "boss_tatsuya", "type": "boss_tatsuya", "x": 2080, "y": 202, "facing": "left"}
+            {"id": "doll_4", "type": "doll_unblockable", "x": 1560, "y": 210, "patrol": 16, "facing": "left"},
+            {"id": "boss_tatsuya", "type": "boss_tatsuya", "x": 2480, "y": 202, "facing": "left"}
         ],
         "tutorials": []
     })
@@ -458,8 +473,7 @@ def build_chapters():
         "mapRows": make_long_level(
             176, shrines=[66, 128],
             plats=[(12, 16, "======"), (14, 30, "CC"), (13, 33, "===="), (11, 38, "======="), (12, 54, "======"),
-                   (13, 73, "===="), (11, 78, "======="), (12, 96, "======="), (11, 114, "======"),
-                   (11, 144, "====="), (11, 162, "=====")],
+                   (13, 73, "===="), (11, 78, "======="), (12, 96, "======="), (11, 114, "======")],
             hazards=[], lanterns=[10, 26, 44, 62, 82, 102, 122, 148, 168],
             banners=[18, 50, 90, 138], pillars=[], braziers=[]
         ),
@@ -491,8 +505,7 @@ def build_chapters():
         "mapRows": make_long_level(
             180, shrines=[68, 132],
             plats=[(12, 18, "======"), (11, 32, "======="), (12, 48, "======"),
-                   (11, 76, "========"), (12, 86, "====="), (10, 92, "======"), (13, 105, "===="), (11, 110, "========"),
-                   (11, 146, "====="), (11, 164, "=====")],
+                   (11, 76, "========"), (12, 86, "====="), (10, 92, "======"), (13, 105, "===="), (11, 110, "========")],
             hazards=[(14, 34, "^^^"), (14, 94, "^^^")],
             lanterns=[12, 28, 44, 62, 82, 102, 124, 152, 170],
             banners=[22, 72, 140], pillars=[], braziers=[]
@@ -524,8 +537,7 @@ def build_chapters():
         "mapRows": make_long_level(
             188, shrines=[70, 140],
             plats=[(12, 16, "========"), (12, 27, "======"), (10, 34, "======="), (12, 50, "========"),
-                   (13, 73, "===="), (11, 78, "======="), (12, 90, "====="), (9, 96, "======"), (11, 114, "========"),
-                   (11, 152, "====="), (11, 172, "=====")],
+                   (13, 73, "===="), (11, 78, "======="), (12, 90, "====="), (9, 96, "======"), (11, 114, "========")],
             hazards=[], lanterns=list(range(6, 184, 10)),
             banners=[24, 62, 104, 148], pillars=[], braziers=[]
         ),
@@ -556,7 +568,7 @@ def build_chapters():
         "mapRows": make_long_level(
             188, shrines=[70, 140],
             plats=[(12, 22, "======"), (13, 39, "===="), (11, 44, "======="), (12, 82, "======="),
-                   (12, 95, "====="), (10, 102, "======"), (12, 120, "======="), (11, 154, "====="), (11, 172, "=====")],
+                   (12, 95, "====="), (10, 102, "======"), (12, 120, "=======")],
             hazards=[(14, 23, "^^^^"), (14, 103, "^^^^")],
             lanterns=[14, 38, 66, 94, 134, 162], banners=[30, 88, 146], pillars=[], braziers=[]
         ),
@@ -586,7 +598,7 @@ def build_chapters():
         "mapRows": make_long_level(
             192, shrines=[72, 144],
             plats=[(12, 18, "======="), (11, 36, "========"), (12, 56, "======="),
-                   (11, 86, "======="), (11, 114, "========"), (13, 152, "====="), (10, 158, "======"), (10, 176, "======")],
+                   (11, 86, "======="), (11, 114, "========")],
             hazards=[], lanterns=[],
             banners=[22, 42, 64, 96, 128, 164],
             pillars=[12, 32, 52, 76, 106, 136, 156, 182],
@@ -619,8 +631,7 @@ def build_chapters():
         "mapRows": make_long_level(
             198, shrines=[74, 148],
             plats=[(12, 23, "======"), (11, 42, "======="), (12, 58, "======"),
-                   (11, 86, "======="), (12, 108, "======"), (11, 128, "======="),
-                   (13, 156, "====="), (10, 162, "======"), (10, 180, "======")],
+                   (11, 86, "======="), (12, 108, "======"), (11, 128, "=======")],
             hazards=[(14, 24, "^^^^"), (14, 50, "~~~"), (14, 110, "^^^^"), (14, 136, "~~~")],
             lanterns=[10, 32, 56, 82, 116, 144, 170], banners=[20, 94, 166],
             pillars=[], braziers=[16, 40, 70, 98, 126, 188]
@@ -642,7 +653,7 @@ def build_chapters():
     write_json(os.path.join(CH_DIR, "ch7_pagoda.json"), {
         "id": "ch7", "index": 8,
         "title": "CH VII: TENSHU PAGODA ASCENT", "subtitle": "Storm Ramparts",
-        "theme": "pagoda", "music": "assets/audio/bgm_dojo.wav", "bossMusic": "assets/audio/bgm_boss.wav",
+        "theme": "pagoda", "music": "assets/audio/bgm_boss.wav", "bossMusic": "assets/audio/bgm_boss.wav",
         "ambient": "assets/audio/sfx_rain.wav", "rain": 0.75, "sakura": 0.0, "ember": 0.8,
         "playerSpawn": {"x": 56, "y": 210},
         "introCutscene": "data/cutscenes/ch7_intro.json",
@@ -653,8 +664,7 @@ def build_chapters():
         "mapRows": make_long_level(
             198, shrines=[74, 148],
             plats=[(12, 20, "======"), (12, 31, "======"), (10, 38, "======="), (12, 56, "======="),
-                   (11, 86, "======="), (12, 101, "======"), (9, 108, "======"), (11, 126, "======="),
-                   (11, 162, "====="), (11, 180, "=====")],
+                   (11, 86, "======="), (12, 101, "======"), (9, 108, "======"), (11, 126, "=======")],
             hazards=[(14, 42, "^^^"), (14, 114, "~~~")],
             lanterns=[14, 48, 84, 118, 154, 174], banners=[26, 66, 100, 140],
             pillars=[], braziers=[18, 62, 134, 190]
@@ -687,7 +697,7 @@ def build_chapters():
         "mapRows": make_long_level(
             168, shrines=[52, 112],
             plats=[(12, 18, "======"), (11, 36, "======"), (11, 68, "======"),
-                   (11, 90, "======"), (11, 130, "====="), (11, 150, "=====")],
+                   (11, 90, "======")],
             hazards=[], lanterns=[],
             banners=[22, 42, 74, 98, 136, 156],
             pillars=[14, 32, 48, 64, 84, 106, 126, 144, 160],

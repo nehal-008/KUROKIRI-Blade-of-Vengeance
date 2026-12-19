@@ -29,11 +29,11 @@
       "emotion": "calm",
       "side": "right",
       "voice": "elder",
-      "text": "So young Kenji survived. Honorable ideals didn't save Master Renjiro. Power alone endures."
+      "text": "So young {PLAYER} survived. Honorable ideals didn't save Master Renjiro. Power alone endures."
     },
     {
       "type": "dialogue",
-      "speaker": "KENJI",
+      "speaker": "{PLAYER_UPPER}",
       "portrait": "kenji",
       "emotion": "angry",
       "side": "left",

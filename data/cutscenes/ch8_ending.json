@@ -50,12 +50,12 @@
     },
     {
       "type": "dialogue",
-      "speaker": "KENJI",
+      "speaker": "{PLAYER_UPPER}",
       "portrait": "kenji",
       "emotion": "calm",
       "side": "left",
       "voice": "hero",
-      "text": "The rain has stopped, Father. Your honor\u2014and our name\u2014are finally at peace."
+      "text": "The rain has stopped, Father. Your honor, and our name, are finally at peace."
     },
     {
       "type": "wait",

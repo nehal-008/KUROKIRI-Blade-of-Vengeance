@@ -33,11 +33,11 @@
       "emotion": "smirk",
       "side": "right",
       "voice": "boss",
-      "text": "Welcome, son of Renjiro. You carved through all seven of my captains\u2014now face the storm that built this empire!"
+      "text": "Welcome, son of Renjiro. You carved through all seven of my captains - now face the storm that built this empire!"
     },
     {
       "type": "dialogue",
-      "speaker": "KENJI",
+      "speaker": "{PLAYER_UPPER}",
       "portrait": "kenji",
       "emotion": "angry",
       "side": "left",

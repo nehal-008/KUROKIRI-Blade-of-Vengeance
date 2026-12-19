@@ -48,12 +48,12 @@
     },
     {
       "type": "dialogue",
-      "speaker": "KENJI",
+      "speaker": "{PLAYER_UPPER}",
       "portrait": "kenji",
       "emotion": "calm",
       "side": "left",
       "voice": "hero",
-      "text": "Armored O-Yoroi brutes guard the mountain bridges. Their RED-GLINT slams cannot be parried\u2014dodge through with Shift/V and strike back!"
+      "text": "Armored O-Yoroi brutes guard the mountain bridges. Their RED-GLINT slams cannot be parried - dodge through with Shift/V and strike back!"
     },
     {
       "type": "letterbox",

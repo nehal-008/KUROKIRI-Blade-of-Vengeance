@@ -68,6 +68,7 @@ private:
     std::vector<Particle> pool_;
     std::size_t cursor_ = 0;
     uint32_t rngState_ = 0x12345678u;
+    float rainAccumulator_ = 0.0f;
     float nextFloat();
     float rangeFloat(float lo, float hi);
 };

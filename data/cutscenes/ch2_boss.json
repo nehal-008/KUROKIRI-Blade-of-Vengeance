@@ -29,11 +29,11 @@
       "emotion": "smirk",
       "side": "right",
       "voice": "boss",
-      "text": "You sliced through Goro's thugs and dodged our bows? Impressive\u2014but no one crosses these docks alive!"
+      "text": "You sliced through Goro's thugs and dodged our bows? Impressive - but no one crosses these docks alive!"
     },
     {
       "type": "dialogue",
-      "speaker": "KENJI",
+      "speaker": "{PLAYER_UPPER}",
       "portrait": "kenji",
       "emotion": "angry",
       "side": "left",

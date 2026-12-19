@@ -1,6 +1,7 @@
 #include "core/Json.hpp"
 
 #include <cctype>
+#include <cstdint>
 #include <cstdlib>
 #include <fstream>
 #include <sstream>
@@ -257,6 +258,48 @@ bool JsonParser::parseStringLiteral(std::string& out) {
                 case 'n': result.push_back('\n'); break;
                 case 'r': result.push_back('\r'); break;
                 case 't': result.push_back('\t'); break;
+                case 'u': {
+                    if (pos_ + 4 > src_.size()) {
+                        setError("Truncated \\u escape sequence");
+                        return false;
+                    }
+                    uint32_t cp = 0;
+                    for (int i = 0; i < 4; ++i) {
+                        char h = src_[pos_++];
+                        cp <<= 4;
+                        if (h >= '0' && h <= '9') cp |= static_cast<uint32_t>(h - '0');
+                        else if (h >= 'a' && h <= 'f') cp |= static_cast<uint32_t>(10 + (h - 'a'));
+                        else if (h >= 'A' && h <= 'F') cp |= static_cast<uint32_t>(10 + (h - 'A'));
+                        else {
+                            setError("Invalid hex digit in \\u escape sequence");
+                            return false;
+                        }
+                    }
+                    if (cp >= 0xD800 && cp <= 0xDBFF && pos_ + 6 <= src_.size() &&
+                        src_[pos_] == '\\' && src_[pos_ + 1] == 'u') {
+                        pos_ += 6;
+                        result.push_back('-');
+                    } else if (cp == 0x2014 || cp == 0x2013) {
+                        if (result.empty() || result.back() != ' ') result.push_back(' ');
+                        result.push_back('-');
+                        if (pos_ < src_.size() && src_[pos_] != ' ' && src_[pos_] != '"') {
+                            result.push_back(' ');
+                        }
+                    } else if (cp == 0x2018 || cp == 0x2019) {
+                        result.push_back('\'');
+                    } else if (cp == 0x201C || cp == 0x201D) {
+                        result.push_back('"');
+                    } else if (cp == 0x2026) {
+                        result.append("...");
+                    } else if (cp >= 0x20 && cp <= 0x7E) {
+                        result.push_back(static_cast<char>(cp));
+                    } else if (cp == '\n' || cp == '\r' || cp == '\t') {
+                        result.push_back(static_cast<char>(cp));
+                    } else {
+                        result.push_back('-');
+                    }
+                    break;
+                }
                 default: result.push_back(esc); break;
             }
         } else {

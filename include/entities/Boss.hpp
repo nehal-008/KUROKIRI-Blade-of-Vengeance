@@ -50,6 +50,7 @@ private:
     BossPattern currentPattern_ = BossPattern::Combo2;
     int subHitsFired_ = 0;
     bool triggeredMidCutscene_ = false;
+    float phaseEmberTimer_ = 0.0f;
 };
 
 } // namespace kurokiri

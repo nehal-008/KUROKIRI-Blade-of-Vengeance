@@ -52,7 +52,7 @@ bool ShopState::tryPurchaseOrEquip(int idx, PlayerProgression& prog, bool* outRe
         return true;
     }
     if (idx == 8) {
-        if (prog.gourdLevel >= 2 || prog.ryo < 130) return false;
+        if (prog.highestChapterIndex < 4 || prog.gourdLevel >= 2 || prog.ryo < 130) return false;
         prog.ryo -= 130;
         ++prog.gourdLevel;
         return true;
@@ -97,11 +97,14 @@ void ShopState::handleInput(Engine& engine) {
         bool refilled = false;
         if (tryPurchaseOrEquip(selected_, prog, &refilled)) {
             if (refilled) {
-                engine.scenes().setPendingRestartMode(3); // Sync + Refill supplies in GameplayState
-                feedbackMsg_ = "KUNAI & GOURDS REPLENISHED!";
+                engine.scenes().addPendingRestartFlags(
+                    PendingRestartFlag::SyncProgression | PendingRestartFlag::RefillSupplies |
+                    PendingRestartFlag::AutoSave);
+                feedbackMsg_ = "KUNAI & FOCUS REPLENISHED!";
                 engine.audio().playSound("assets/audio/sfx_heal.wav");
             } else {
-                engine.scenes().setPendingRestartMode(4); // Sync progression stats
+                engine.scenes().addPendingRestartFlags(
+                    PendingRestartFlag::SyncProgression | PendingRestartFlag::AutoSave);
                 if (wasUnlocked) {
                     feedbackMsg_ = "EQUIPPED " + std::string(prog.activeSword().name);
                     engine.audio().playSound("assets/audio/sfx_unsheathe.wav");
@@ -154,8 +157,8 @@ void ShopState::render(Engine& engine, SDL_Renderer* renderer) {
         "KUNAI POUCH (+3 MAX)",
         "WHETSTONE (+15% ATK)",
         "POSTURE CHARM (+25)",
-        "SPIRIT GOURD (+1)",
-        "REFILL KUNAI & GOURD"
+        "FOCUS VESSEL (+1)",
+        "REFILL KUNAI & FOCUS"
     };
     const int upgradeCosts[] = {75, 110, 95, 130, 35};
 
@@ -193,7 +196,10 @@ void ShopState::render(Engine& engine, SDL_Renderer* renderer) {
                          (ui == 1 && prog.damageLevel >= 3) ||
                          (ui == 2 && prog.postureLevel >= 2) ||
                          (ui == 3 && prog.gourdLevel >= 2);
-            if (maxed) {
+            if (ui == 3 && prog.highestChapterIndex < 4) {
+                rightTag = "CH III";
+                tagCol = {195, 85, 95, 255};
+            } else if (maxed) {
                 rightTag = "MAX";
                 tagCol = {130, 235, 180, 255};
             } else {
@@ -244,16 +250,16 @@ void ShopState::render(Engine& engine, SDL_Renderer* renderer) {
             "Expands your Kunai Belt by +3 blades (up to 12 max). Kunai interrupt enemy windups!",
             "Sharpens all katanas for +15% total melee damage per level.",
             "Increases your maximum Posture gauge by +25 so you can withstand fierce flurries.",
-            "Carries +1 additional Spirit Gourd charge for healing mid-duel.",
-            "Immediately refills all Kunai and Healing Gourds to full capacity."
+            "Unlocks +1 max Focus block (up to 5 total) for Heal & Iaijutsu. Unlocks in Chapter III.",
+            "Refills all Kunai and restores Focus to at least 2 full blocks."
         };
         font.drawWrapped(renderer, desc[ui], 268, 74, 170, {225, 230, 242, 255}, 1);
     }
 
     char summary[128];
-    std::snprintf(summary, sizeof(summary), "ATK:+%d%%  MAX KUNAI:%d\nPOSTURE:%d  GOURDS:%d",
+    std::snprintf(summary, sizeof(summary), "ATK:+%d%%  MAX KUNAI:%d\nPOSTURE:%d  FOCUS MAX:%d",
                   prog.damageLevel * 15, prog.maxKunai(),
-                  static_cast<int>(prog.maxPosture()), prog.maxGourds(false));
+                  static_cast<int>(prog.maxPosture()), prog.maxFocusBlocks(false));
     font.drawText(renderer, summary, 268, 186, {165, 215, 245, 255}, 1);
 
     if (feedbackTimer_ > 0.0f) {

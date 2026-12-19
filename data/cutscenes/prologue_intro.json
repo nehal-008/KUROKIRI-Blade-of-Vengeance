@@ -61,11 +61,11 @@
       "emotion": "calm",
       "side": "right",
       "voice": "elder",
-      "text": "Hold your wooden blade steady, Kenji. A samurai's strength is born in stillness, never anger."
+      "text": "Hold your wooden blade steady, {PLAYER}. A samurai's strength is born in stillness, never anger."
     },
     {
       "type": "dialogue",
-      "speaker": "YOUNG KENJI",
+      "speaker": "YOUNG {PLAYER_UPPER}",
       "portrait": "young_kenji",
       "emotion": "smirk",
       "side": "left",

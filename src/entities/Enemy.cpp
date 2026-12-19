@@ -19,6 +19,17 @@ void Enemy::applyConfigStats() {
     posture_ = 0.0f;
 }
 
+void Enemy::applyDifficulty(const DifficultyConfig& cfg) {
+    if (isTrainingDoll_ || difficultyApplied_) return;
+    difficultyApplied_ = true;
+    enemyWindupMul_ = cfg.enemyWindupMul;
+    cfg_.maxHp = std::max(1, static_cast<int>(std::round(cfg_.maxHp * cfg.enemyHpMul)));
+    cfg_.maxPosture = std::max(10.0f, cfg_.maxPosture * cfg.enemyPostureMul);
+    cfg_.attackDamage = std::max(1, static_cast<int>(std::round(cfg_.attackDamage * cfg.enemyDmgMul)));
+    cfg_.windupTime = std::max(0.16f, cfg_.windupTime * cfg.enemyWindupMul);
+    applyConfigStats();
+}
+
 void Enemy::init(ResourceManager& resources) {
     spriteSheet_ = resources.loadTexture(cfg_.spritePath);
     effectsTex_ = resources.loadTexture("assets/sprites/effects_projectiles.png");
@@ -431,7 +442,7 @@ void Enemy::update(float dt, WorldContext& world) {
 
             bool withinTether = !isTrainingDoll_ ||
                 (player && std::abs(player->center().x - spawnAnchor_.x) <= 110.0f);
-            float maxAggroDy = cfg_.isRanged ? 140.0f : 88.0f;
+            float maxAggroDy = cfg_.isRanged ? 120.0f : 68.0f;
             if (playerAlive && withinTether && absDistX <= cfg_.aggroRange && absDistY <= maxAggroDy) {
                 alerted_ = true;
                 enterAIState(EnemyAIState::Approach, world);

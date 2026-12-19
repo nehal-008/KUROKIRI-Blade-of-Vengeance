@@ -31,6 +31,7 @@ set(GAME_SOURCES
     src/core/InputManager.cpp
     src/core/ResourceManager.cpp
     src/core/AudioManager.cpp
+    src/core/SaveManager.cpp
     src/core/Engine.cpp
 
     src/graphics/BitmapFont.cpp

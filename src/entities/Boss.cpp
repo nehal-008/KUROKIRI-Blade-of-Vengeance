@@ -198,7 +198,7 @@ void Boss::checkPhaseTransition(WorldContext& world) {
         if (cfg_.archetype == EnemyArchetype::BossKurogane && phase_ == 2 &&
             !triggeredMidCutscene_ && world.triggerCutscene) {
             triggeredMidCutscene_ = true;
-            world.triggerCutscene("ch5_boss_phase2");
+            world.triggerCutscene("ch8_boss_phase2");
         }
     }
 }
@@ -326,7 +326,13 @@ void Boss::decideAttackPattern(WorldContext& world) {
                 if (world.particles) world.particles->spawnDust(center(), 10, 50.0f);
                 float off = (world.player->facing() == Direction::Right) ? -28.0f : 28.0f;
                 float nx = world.player->center().x + off;
-                pos_.x = math::clamp(nx, 24.0f, world.tileMap ? world.tileMap->worldWidth() - 48.0f : 1800.0f);
+                float minX = 24.0f;
+                float maxX = world.tileMap ? world.tileMap->worldWidth() - 48.0f : 1800.0f;
+                if (world.bossArenaActive && world.arenaMaxX > world.arenaMinX) {
+                    minX = world.arenaMinX + 4.0f;
+                    maxX = std::max(minX, world.arenaMaxX - size_.x - 4.0f);
+                }
+                pos_.x = math::clamp(nx, minX, maxX);
                 facing_ = (world.player->center().x >= center().x) ? Direction::Right : Direction::Left;
                 if (world.particles) world.particles->spawnEmberBurst(center(), 10);
             }
@@ -340,6 +346,7 @@ void Boss::decideAttackPattern(WorldContext& world) {
             activeRecoverTime_ = 0.42f;
             break;
     }
+    activeWindupTime_ = std::max(0.16f, activeWindupTime_ * enemyWindupMul_);
     if (wasCounter) {
         activeWindupTime_ *= 0.74f;
     }
@@ -443,9 +450,17 @@ void Boss::onAttackTick(float dt, WorldContext& world) {
 
 void Boss::update(float dt, WorldContext& world) {
     Enemy::update(dt, world);
-    if (!scriptedControl_ && alive_ && phase_ >= 2 && world.particles &&
-        (static_cast<int>(animClock_ * 60.0f) % 6 == 0)) {
-        world.particles->spawnEmberBurst({center().x, bounds().bottom() - 8.0f}, 1);
+    if (!scriptedControl_ && alive_ && phase_ >= 2 && world.particles) {
+        constexpr float kPhaseEmberInterval = 0.10f;
+        phaseEmberTimer_ += dt;
+        int spawned = 0;
+        while (phaseEmberTimer_ >= kPhaseEmberInterval && spawned < 4) {
+            phaseEmberTimer_ -= kPhaseEmberInterval;
+            world.particles->spawnEmberBurst({center().x, bounds().bottom() - 8.0f}, 1);
+            ++spawned;
+        }
+    } else {
+        phaseEmberTimer_ = 0.0f;
     }
 }
 

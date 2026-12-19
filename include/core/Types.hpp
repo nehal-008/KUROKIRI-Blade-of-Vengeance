@@ -11,6 +11,7 @@ inline constexpr int VIRTUAL_WIDTH = 480;
 inline constexpr int VIRTUAL_HEIGHT = 270;
 inline constexpr int TILE_SIZE = 16;
 inline constexpr float FIXED_DT = 1.0f / 60.0f;
+inline constexpr float kFocusPerBlock = 100.0f;
 
 struct Vec2 {
     float x = 0.0f;
@@ -154,23 +155,83 @@ enum class CombatMoveBit : uint32_t {
     UnblockableEvade = 1u << 7
 };
 
+enum class Difficulty : int {
+    Beginner = 0,
+    Ronin = 1,
+    Impossible = 2
+};
+
+struct DifficultyConfig {
+    Difficulty id = Difficulty::Ronin;
+    const char* label = "RONIN";
+    float focusGainMul = 1.00f;
+    float enemyHpMul = 1.00f;
+    float enemyDmgMul = 1.00f;
+    float enemyPostureMul = 1.00f;
+    float enemyWindupMul = 1.00f;
+    float parryWindowSec = 0.165f;
+    int healAmount = 38;
+    float bossRyoMul = 1.00f;
+};
+
+inline const DifficultyConfig& getDifficultyConfig(Difficulty d) {
+    static const DifficultyConfig kConfigs[] = {
+        {Difficulty::Beginner,   "BEGINNER",   1.40f, 0.78f, 0.70f, 0.85f, 1.15f, 0.210f, 46, 1.15f},
+        {Difficulty::Ronin,      "RONIN",      1.00f, 1.00f, 1.00f, 1.00f, 1.00f, 0.165f, 38, 1.00f},
+        {Difficulty::Impossible, "IMPOSSIBLE", 0.80f, 1.20f, 1.25f, 1.15f, 0.92f, 0.125f, 30, 1.30f},
+    };
+    int idx = static_cast<int>(d);
+    if (idx < 0 || idx > 2) idx = 1;
+    return kConfigs[idx];
+}
+
+inline std::string difficultyToString(Difficulty d) {
+    switch (d) {
+        case Difficulty::Beginner: return "beginner";
+        case Difficulty::Impossible: return "impossible";
+        case Difficulty::Ronin:
+        default: return "ronin";
+    }
+}
+
+inline Difficulty stringToDifficulty(const std::string& s) {
+    if (s == "beginner") return Difficulty::Beginner;
+    if (s == "impossible") return Difficulty::Impossible;
+    return Difficulty::Ronin;
+}
+
 struct PlayerProgression {
+    std::string playerName = "Kenji";
     int ryo = 35; // Starting purse so players can stock kunai or save for blades
     SwordId equippedSword = SwordId::Murasame;
     bool unlockedSwords[5] = {true, false, false, false, false};
     int kunaiLevel = 0;   // +3 max kunai per level (up to 2 -> max 12)
     int damageLevel = 0;  // +15% damage per level (up to 3)
     int postureLevel = 0; // +25 max posture per level (up to 2)
-    int gourdLevel = 0;   // +1 max healing gourd (up to 2)
+    int gourdLevel = 0;   // +1 max Focus block per level (up to 2, unlocked in Ch III+)
 
     uint32_t claimedBossMask = 0;
     uint32_t learnedMovesMask = 0;
     bool shrineTutorialDone = false;
+    bool focusUnlocked = false;
+    bool healTutorialDone = false;
+    int highestChapterIndex = 0;
+    Difficulty difficulty = Difficulty::Ronin;
+    Difficulty lowestDifficultyPlayed = Difficulty::Ronin;
+    float focusGainMul = 1.0f; // Driven by DifficultyConfig
     int bossHpBonus = 0;
     float bossPostureBonus = 0.0f;
     int bossKunaiBonus = 0;
     int bossGourdBonus = 0;
     float bossDmgBonus = 0.0f;
+
+    void setDifficulty(Difficulty d) {
+        difficulty = d;
+        if (static_cast<int>(d) < static_cast<int>(lowestDifficultyPlayed)) {
+            lowestDifficultyPlayed = d;
+        }
+        focusGainMul = getDifficultyConfig(d).focusGainMul;
+    }
 
     bool hasMove(CombatMoveBit m) const {
         return (learnedMovesMask & static_cast<uint32_t>(m)) != 0u;
@@ -191,7 +252,8 @@ struct PlayerProgression {
 
     int maxHp() const { return 100 + bossHpBonus; }
     int maxKunai() const { return 6 + kunaiLevel * 3 + bossKunaiBonus; }
-    int maxGourds(bool young) const { return young ? 1 : (3 + gourdLevel + bossGourdBonus); }
+    int maxFocusBlocks(bool young) const { return young ? 1 : (2 + gourdLevel + bossGourdBonus); }
+    int maxGourds(bool young) const { return maxFocusBlocks(young); }
     float maxPosture() const { return 100.0f + postureLevel * 25.0f + bossPostureBonus; }
     float damageBonusMul() const { return 1.0f + damageLevel * 0.15f + bossDmgBonus; }
     const SwordSpec& activeSword() const { return getSwordSpec(equippedSword); }
@@ -245,7 +307,7 @@ inline const BossRewardSpec& getBossRewardSpec(EnemyArchetype bossType) {
         {2, 120, "TIDE-BREAKER SEAL (+15 POSTURE)",     0, 15.0f, 0, 0, 0.0f},  // BossJin
         {3, 140, "MIST-FANG POUCH (+2 MAX KUNAI)",      0,  0.0f, 2, 0, 0.0f},  // BossKagero
         {4, 160, "MOUNTAIN HIDE (+15 MAX HP)",         15,  0.0f, 0, 0, 0.0f},  // BossKuma
-        {5, 180, "SACRED GOURD (+1 MAX HEAL)",          0,  0.0f, 0, 1, 0.0f},  // BossDaichi
+        {5, 180, "SACRED VESSEL (+1 MAX FOCUS)",       0,  0.0f, 0, 1, 0.0f},  // BossDaichi
         {6, 200, "BASTION CORE (+20 POSTURE)",          0, 20.0f, 0, 0, 0.0f},  // BossTetsuo
         {7, 235, "SCARLET EDGE (+15% BLADE DMG)",       0,  0.0f, 0, 0, 0.15f}, // BossAkane
         {8, 350, "KUROGANE SEAL (+20 HP & +15% DMG)",  20,  0.0f, 0, 0, 0.15f}, // BossKurogane
@@ -255,11 +317,13 @@ inline const BossRewardSpec& getBossRewardSpec(EnemyArchetype bossType) {
     return kSpecs[idx];
 }
 
-inline int applyBossReward(EnemyArchetype bossType, PlayerProgression& prog, bool* outRelicUnlocked = nullptr) {
+inline int applyBossReward(EnemyArchetype bossType, PlayerProgression& prog,
+                           bool* outRelicUnlocked = nullptr, float ryoMul = 1.0f) {
     const BossRewardSpec& spec = getBossRewardSpec(bossType);
     uint32_t mask = (1u << spec.bitIndex);
     bool firstTime = (prog.claimedBossMask & mask) == 0u;
-    int awardedRyo = firstTime ? spec.ryoReward : std::max(25, spec.ryoReward / 2);
+    int baseRyo = firstTime ? spec.ryoReward : std::max(25, spec.ryoReward / 2);
+    int awardedRyo = std::max(1, static_cast<int>(std::round(baseRyo * ryoMul)));
     prog.ryo += awardedRyo;
     if (firstTime) {
         prog.claimedBossMask |= mask;

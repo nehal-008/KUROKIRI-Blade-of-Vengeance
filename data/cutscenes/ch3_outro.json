@@ -12,11 +12,11 @@
       "emotion": "injured",
       "side": "right",
       "voice": "boss",
-      "text": "To parry even my blades in mid-blink... Cross the Bamboo Fog Ravine if you dare\u2014Kuma Bo crushes all challengers."
+      "text": "To parry even my blades in mid-blink... Cross the Bamboo Fog Ravine if you dare - Kuma Bo crushes all challengers."
     },
     {
       "type": "dialogue",
-      "speaker": "KENJI",
+      "speaker": "{PLAYER_UPPER}",
       "portrait": "kenji",
       "emotion": "calm",
       "side": "left",

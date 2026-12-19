@@ -19,6 +19,7 @@ public:
 
     int selectedIndex() const { return selected_; }
     bool inOptions() const { return screen_ == SubScreen::Options; }
+    bool inDifficulty() const { return screen_ == SubScreen::Difficulty; }
     bool inControls() const { return screen_ == SubScreen::Controls; }
     const SettingsMenu& settingsMenu() const { return settingsMenu_; }
 
@@ -26,10 +27,12 @@ private:
     enum class SubScreen {
         Main,
         Options,
+        Difficulty,
         Controls
     };
 
     int selected_ = 0;
+    int difficultyIndex_ = 1;
     SubScreen screen_ = SubScreen::Main;
     SettingsMenu settingsMenu_;
     std::vector<std::string> items_ = {
@@ -39,6 +42,7 @@ private:
         "RETRY CHECKPOINT",
         "RESTART CHAPTER",
         "CONTROLS GUIDE",
+        "DIFFICULTY",
         "RETURN TO TITLE"
     };
 };

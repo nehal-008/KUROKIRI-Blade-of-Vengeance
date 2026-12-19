@@ -23,6 +23,7 @@ enum class PlayerState {
     Guard,
     GuardBreak,
     Hurt,
+    Healing,
     Executing,
     Dead
 };
@@ -61,11 +62,21 @@ public:
     void healDirect(int amount) { if (alive_) hp_ = std::min(maxHp_, hp_ + amount); }
     void restoreFullAtCheckpoint();
     void addKunai(int amount);
+    void addFocus(float amount);
+    void ensureFocusBlocks(int blocks);
+    void setFocusUnlocked(bool unlocked);
 
     float stamina() const { return stamina_; }
     float maxStamina() const { return maxStamina_; }
-    int healCharges() const { return healCharges_; }
-    int maxHealCharges() const { return maxHealCharges_; }
+    bool isFocusUnlocked() const { return !youngMode_ && focusUnlocked_; }
+    float focus() const { return focus_; }
+    float maxFocus() const { return static_cast<float>(maxFocusBlocks_) * kFocusPerBlock; }
+    int focusBlocks() const { return static_cast<int>(focus_ / kFocusPerBlock); }
+    int maxFocusBlocks() const { return maxFocusBlocks_; }
+    float healPreviewHp() const { return healPreviewHp_; }
+    bool isHealing() const { return state_ == PlayerState::Healing; }
+    int healCharges() const { return focusBlocks(); }
+    int maxHealCharges() const { return maxFocusBlocks_; }
     int kunaiCount() const { return kunaiCount_; }
     int maxKunai() const { return maxKunai_; }
     int comboCounter() const { return comboCounter_; }
@@ -116,9 +127,16 @@ private:
     int parryMashCount_ = 0;
     float parryMashDecayTimer_ = 0.0f;
     bool deflectedDuringGuard_ = false;
+    bool parryPenalizedThisGuard_ = false;
 
-    int healCharges_ = 3;
-    int maxHealCharges_ = 3;
+    bool focusUnlocked_ = false;
+    float focus_ = kFocusPerBlock;
+    int maxFocusBlocks_ = 2;
+    float focusGainMul_ = 1.0f;
+    float parryWindowBase_ = 0.165f;
+    int healAmount_ = 38;
+    float healStartHp_ = 0.0f;
+    float healPreviewHp_ = 0.0f;
     int kunaiCount_ = 6;
     int maxKunai_ = 6;
     int comboCounter_ = 0;

@@ -29,11 +29,11 @@
       "emotion": "smirk",
       "side": "right",
       "voice": "boss",
-      "text": "You tore through Goro, Kagero, Daichi, and Tetsuo... Yet you have never crossed blades with the Scarlet Viper!"
+      "text": "You tore through Goro, Jin, Kagero, Kuma, Daichi, and Tetsuo... Yet you have never crossed blades with the Scarlet Viper!"
     },
     {
       "type": "dialogue",
-      "speaker": "KENJI",
+      "speaker": "{PLAYER_UPPER}",
       "portrait": "kenji",
       "emotion": "angry",
       "side": "left",

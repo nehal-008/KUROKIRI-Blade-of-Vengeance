@@ -8,6 +8,7 @@ ParticleSystem::ParticleSystem(std::size_t capacity) : pool_(capacity) {}
 
 void ParticleSystem::clear() {
     for (auto& p : pool_) p.active = false;
+    rainAccumulator_ = 0.0f;
 }
 
 float ParticleSystem::nextFloat() {
@@ -152,7 +153,9 @@ void ParticleSystem::spawnAfterimage(TexturePtr tex, const SDL_Rect& srcRect, Ve
 void ParticleSystem::emitWeather(const Rect& viewRect, float rainIntensity, float sakuraIntensity,
                                  float emberIntensity, float dt) {
     if (rainIntensity > 0.01f) {
-        int drops = static_cast<int>(rainIntensity * 220.0f * dt) + 1;
+        rainAccumulator_ += rainIntensity * 220.0f * dt;
+        int drops = static_cast<int>(rainAccumulator_);
+        rainAccumulator_ -= static_cast<float>(drops);
         for (int i = 0; i < drops; ++i) {
             Particle* p = alloc();
             p->kind = ParticleKind::Rain;
@@ -162,6 +165,8 @@ void ParticleSystem::emitWeather(const Rect& viewRect, float rainIntensity, floa
             p->size = rangeFloat(7.0f, 12.0f);
             p->color = {160, 195, 235, 130};
         }
+    } else {
+        rainAccumulator_ = 0.0f;
     }
     if (sakuraIntensity > 0.01f && nextFloat() < sakuraIntensity * 24.0f * dt) {
         Particle* p = alloc();

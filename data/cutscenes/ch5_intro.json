@@ -47,12 +47,12 @@
     },
     {
       "type": "dialogue",
-      "speaker": "KENJI",
+      "speaker": "{PLAYER_UPPER}",
       "portrait": "kenji",
       "emotion": "calm",
       "side": "left",
       "voice": "hero",
-      "text": "Our family crest torn down, replaced by Kurogane's crimson banner. Forgive them, Father\u2014I will cleanse this hall."
+      "text": "Our family crest torn down, replaced by Kurogane's crimson banner. Forgive them, Father - I will cleanse this hall."
     },
     {
       "type": "letterbox",

@@ -76,8 +76,27 @@ bool Engine::init(const std::string& title, int windowWidth, int windowHeight, b
 }
 
 void Engine::resetStats() {
+    std::string savedName = progression_.playerName;
+    Difficulty savedDiff = progression_.difficulty;
+    Difficulty savedLowest = progression_.lowestDifficultyPlayed;
     stats_ = CampaignStats{};
     progression_ = PlayerProgression{};
+    if (!savedName.empty()) {
+        progression_.playerName = std::move(savedName);
+    }
+    progression_.difficulty = savedDiff;
+    progression_.lowestDifficultyPlayed = savedLowest;
+    progression_.focusGainMul = getDifficultyConfig(savedDiff).focusGainMul;
+}
+
+void Engine::startNewCampaign(int slot, const std::string& name, Difficulty diff) {
+    activeSaveSlot_ = slot;
+    stats_ = CampaignStats{};
+    progression_ = PlayerProgression{};
+    progression_.playerName = name.empty() ? "Kenji" : name;
+    progression_.difficulty = diff;
+    progression_.lowestDifficultyPlayed = diff;
+    progression_.focusGainMul = getDifficultyConfig(diff).focusGainMul;
 }
 
 void Engine::toggleFullscreen() {
@@ -127,9 +146,9 @@ void Engine::toggleScanlines() {
 
 void Engine::stepFrame(float dt) {
     input_.beginFrame();
-    input_.update(dt);
     scenes_->handleInput(*this);
     scenes_->update(*this, dt);
+    input_.update(dt);
     scenes_->applyPending(*this);
 }
 

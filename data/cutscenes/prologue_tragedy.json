@@ -38,7 +38,7 @@
       "emotion": "angry",
       "side": "left",
       "voice": "elder",
-      "text": "Better ashes than kneeling to blood-stained tyrants! Run, Kenji\u2014remember who we are!"
+      "text": "Better ashes than kneeling to blood-stained tyrants! Run, {PLAYER} - remember who we are!"
     },
     {
       "type": "weather",
@@ -81,7 +81,7 @@
     },
     {
       "type": "dialogue",
-      "speaker": "YOUNG KENJI",
+      "speaker": "YOUNG {PLAYER_UPPER}",
       "portrait": "young_kenji",
       "emotion": "shocked",
       "side": "left",
@@ -110,7 +110,7 @@
     },
     {
       "type": "dialogue",
-      "speaker": "KENJI (12 YEARS LATER)",
+      "speaker": "{PLAYER_UPPER} (12 YEARS LATER)",
       "portrait": "kenji",
       "emotion": "angry",
       "side": "left",
