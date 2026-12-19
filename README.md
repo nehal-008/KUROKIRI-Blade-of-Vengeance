@@ -97,13 +97,13 @@ cmake --build build -j
 
 ### Windows
 
-#### Option A: MSYS2 (MinGW-w64) — Recommended
+#### Option A: MSYS2 (UCRT64) — Recommended
 
-1. Install [MSYS2](https://www.msys2.org/) and open the **MSYS2 MINGW64** shell.
+1. Install [MSYS2](https://www.msys2.org/) and open the **MSYS2 UCRT64** shell.
 2. Install the toolchain and SDL2 libraries:
    ```bash
-   pacman -S --needed mingw-w64-x86_64-gcc mingw-w64-x86_64-cmake mingw-w64-x86_64-ninja \
-     mingw-w64-x86_64-SDL2 mingw-w64-x86_64-SDL2_image mingw-w64-x86_64-SDL2_mixer
+   pacman -S --needed mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-cmake mingw-w64-ucrt-x86_64-ninja \
+     mingw-w64-ucrt-x86_64-SDL2 mingw-w64-ucrt-x86_64-sdl2-image mingw-w64-ucrt-x86_64-sdl2-mixer
    ```
 3. Configure, build, and run:
    ```bash
