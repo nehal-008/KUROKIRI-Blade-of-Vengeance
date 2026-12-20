@@ -3,17 +3,49 @@
 #include "core/AudioManager.hpp"
 #include "core/Engine.hpp"
 #include "core/InputManager.hpp"
+#include "core/ResourceManager.hpp"
 #include "graphics/BitmapFont.hpp"
 #include "scenes/CombatGuide.hpp"
 #include "scenes/SceneManager.hpp"
 #include "scenes/ShopState.hpp"
 #include "scenes/TitleState.hpp"
+#include <algorithm>
 
 namespace kurokiri {
+
+namespace {
+constexpr int kArmoryVisibleCards = 6;
+constexpr int kArmoryCardWidth = 204;
+constexpr int kArmoryCardHeight = 28;
+constexpr int kArmoryCardStride = 31;
+constexpr int kArmoryListX = 23;
+constexpr int kArmoryListStartY = 49;
+} // namespace
+
+void PauseState::ensureArmoryScrollVisible() {
+    int total = ShopState::swordCount();
+    if (armorySelected_ < armoryScrollTop_) {
+        armoryScrollTop_ = armorySelected_;
+    } else if (armorySelected_ >= armoryScrollTop_ + kArmoryVisibleCards) {
+        armoryScrollTop_ = armorySelected_ - kArmoryVisibleCards + 1;
+    }
+    int maxScroll = std::max(0, total - kArmoryVisibleCards);
+    armoryScrollTop_ = std::max(0, std::min(armoryScrollTop_, maxScroll));
+}
 
 void PauseState::onEnter(Engine& engine) {
     selected_ = 0;
     screen_ = SubScreen::Main;
+    armorySelected_ = static_cast<int>(engine.progression().equippedSword);
+    armoryScrollTop_ = 0;
+    ensureArmoryScrollVisible();
+    armoryFeedbackTimer_ = 0.0f;
+    armoryFeedbackMsg_.clear();
+    if (auto tex = engine.resources().loadTexture("assets/sprites/swords_ui.png")) {
+        swordsTex_ = tex.get();
+    } else {
+        swordsTex_ = nullptr;
+    }
     settingsMenu_.reset();
     engine.audio().playSound("assets/audio/sfx_ui_confirm.wav", 0.6f);
 }
@@ -22,6 +54,46 @@ void PauseState::onExit(Engine& /*engine*/) {}
 
 void PauseState::handleInput(Engine& engine) {
     auto& in = engine.input();
+    if (screen_ == SubScreen::Armory) {
+        int totalSwords = ShopState::swordCount();
+        if (in.justPressed(GameAction::Cancel) || in.justPressed(GameAction::Pause)) {
+            screen_ = SubScreen::Main;
+            engine.audio().playSound("assets/audio/sfx_ui_move.wav");
+            return;
+        }
+        if (in.justPressed(GameAction::MenuUp)) {
+            armorySelected_ = (armorySelected_ - 1 + totalSwords) % totalSwords;
+            ensureArmoryScrollVisible();
+            engine.audio().playSound("assets/audio/sfx_ui_move.wav");
+        }
+        if (in.justPressed(GameAction::MenuDown)) {
+            armorySelected_ = (armorySelected_ + 1) % totalSwords;
+            ensureArmoryScrollVisible();
+            engine.audio().playSound("assets/audio/sfx_ui_move.wav");
+        }
+        if (in.justPressed(GameAction::Confirm)) {
+            auto& prog = engine.progression();
+            ForgeItemView view = ShopState::resolveItem(armorySelected_, prog);
+            if (!view.unlocked) {
+                armoryFeedbackMsg_ = "LOCKED: " + view.lockHint;
+                armoryFeedbackCol_ = {235, 115, 120, 255};
+                engine.audio().playSound("assets/audio/sfx_block.wav", 0.7f);
+            } else if (!view.owned) {
+                armoryFeedbackMsg_ = "VISIT A SHRINE TO FORGE";
+                armoryFeedbackCol_ = {255, 200, 115, 255};
+                engine.audio().playSound("assets/audio/sfx_block.wav", 0.7f);
+            } else if (ShopState::equipOwnedSword(armorySelected_, prog)) {
+                engine.scenes().addPendingRestartFlags(
+                    PendingRestartFlag::SyncProgression | PendingRestartFlag::AutoSave);
+                armoryFeedbackMsg_ = "EQUIPPED " + std::string(prog.activeSword().name);
+                armoryFeedbackCol_ = {125, 245, 195, 255};
+                engine.audio().playSound("assets/audio/sfx_unsheathe.wav");
+            }
+            armoryFeedbackTimer_ = 1.6f;
+        }
+        return;
+    }
+
     if (screen_ == SubScreen::Options) {
         if (settingsMenu_.handleInput(engine)) {
             screen_ = SubScreen::Main;
@@ -80,7 +152,18 @@ void PauseState::handleInput(Engine& engine) {
         if (selected_ == 0) {
             engine.scenes().popState();
         } else if (selected_ == 1) {
-            engine.scenes().pushState(std::make_unique<ShopState>());
+            armorySelected_ = static_cast<int>(engine.progression().equippedSword);
+            armoryScrollTop_ = 0;
+            ensureArmoryScrollVisible();
+            armoryFeedbackTimer_ = 0.0f;
+            armoryFeedbackMsg_.clear();
+            if (!swordsTex_) {
+                if (auto tex = engine.resources().loadTexture("assets/sprites/swords_ui.png")) {
+                    swordsTex_ = tex.get();
+                }
+            }
+            screen_ = SubScreen::Armory;
+            engine.audio().playSound("assets/audio/sfx_unsheathe.wav", 0.6f);
         } else if (selected_ == 2) {
             settingsMenu_.reset();
             screen_ = SubScreen::Options;
@@ -101,15 +184,83 @@ void PauseState::handleInput(Engine& engine) {
     }
 }
 
-void PauseState::update(Engine& /*engine*/, float /*dt*/) {}
+void PauseState::update(Engine& /*engine*/, float dt) {
+    if (armoryFeedbackTimer_ > 0.0f) {
+        armoryFeedbackTimer_ = std::max(0.0f, armoryFeedbackTimer_ - dt);
+    }
+}
 
 void PauseState::render(Engine& engine, SDL_Renderer* renderer) {
     SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
-    SDL_SetRenderDrawColor(renderer, 8, 7, 14, 185);
+    SDL_SetRenderDrawColor(renderer, 8, 7, 14, screen_ == SubScreen::Armory ? 215 : 185);
     SDL_Rect full{0, 0, VIRTUAL_WIDTH, VIRTUAL_HEIGHT};
     SDL_RenderFillRect(renderer, &full);
 
     auto& font = engine.font();
+    if (screen_ == SubScreen::Armory) {
+        const auto& prog = engine.progression();
+        int totalSwords = ShopState::swordCount();
+
+        SDL_Rect panel{14, 10, 452, 250};
+        SDL_SetRenderDrawColor(renderer, 15, 13, 22, 245);
+        SDL_RenderFillRect(renderer, &panel);
+        SDL_SetRenderDrawColor(renderer, 205, 165, 95, 255);
+        SDL_RenderDrawRect(renderer, &panel);
+
+        font.drawText(renderer, "ARMORY - EQUIP BLADE", 24, 21, {255, 215, 120, 255}, 1);
+        font.drawText(renderer, "FORGE AT SHRINES", 456, 21, {178, 198, 225, 235}, 1, TextAlign::Right);
+        SDL_SetRenderDrawColor(renderer, 85, 72, 95, 220);
+        SDL_RenderDrawLine(renderer, 20, 41, 460, 41);
+
+        SDL_Rect leftPane{20, 45, 210, 193};
+        SDL_SetRenderDrawColor(renderer, 12, 10, 20, 235);
+        SDL_RenderFillRect(renderer, &leftPane);
+        SDL_SetRenderDrawColor(renderer, 74, 64, 92, 220);
+        SDL_RenderDrawRect(renderer, &leftPane);
+
+        int endIdx = std::min(totalSwords, armoryScrollTop_ + kArmoryVisibleCards);
+        for (int i = armoryScrollTop_; i < endIdx; ++i) {
+            int slot = i - armoryScrollTop_;
+            SDL_Rect card{kArmoryListX, kArmoryListStartY + slot * kArmoryCardStride,
+                          kArmoryCardWidth, kArmoryCardHeight};
+            ForgeItemView view = ShopState::resolveItem(i, prog);
+            ShopState::drawBladeCard(renderer, font, swordsTex_, card, view, prog,
+                                     i == armorySelected_, true);
+        }
+
+        if (armoryScrollTop_ > 0) {
+            font.drawText(renderer, "^", leftPane.x + leftPane.w / 2, leftPane.y - 1,
+                          {215, 190, 130, 230}, 1, TextAlign::Center);
+        }
+        if (endIdx < totalSwords) {
+            font.drawText(renderer, "v", leftPane.x + leftPane.w / 2, leftPane.y + leftPane.h - 8,
+                          {215, 190, 130, 230}, 1, TextAlign::Center);
+        }
+
+        SDL_Rect detail{236, 45, 224, 193};
+        ForgeItemView selView = ShopState::resolveItem(armorySelected_, prog);
+        ShopState::drawBladeDetail(renderer, font, swordsTex_, selView, prog, detail, true);
+
+        if (armoryFeedbackTimer_ > 0.0f) {
+            font.drawText(renderer, armoryFeedbackMsg_, VIRTUAL_WIDTH / 2, 244,
+                          armoryFeedbackCol_, 1, TextAlign::Center);
+        } else {
+            std::string prompt;
+            if (!selView.unlocked) {
+                prompt = "[LOCKED] " + selView.lockHint + "   [ESC] Back";
+            } else if (!selView.owned) {
+                prompt = "[FORGE AT SHRINE]   [ESC] Back";
+            } else if (selView.equipped) {
+                prompt = "[EQUIPPED]   [ESC] Back";
+            } else {
+                prompt = "[ENTER] Equip   [ESC] Back";
+            }
+            font.drawText(renderer, prompt, VIRTUAL_WIDTH / 2, 244,
+                          {195, 200, 218, 230}, 1, TextAlign::Center);
+        }
+        return;
+    }
+
     if (screen_ == SubScreen::Options) {
         settingsMenu_.render(engine, renderer);
         return;

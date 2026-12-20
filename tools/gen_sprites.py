@@ -57,6 +57,31 @@ def draw_samurai_pose(cell_w, cell_h, cfg, pose):
     sh_x = cx + lean * 3.0 * scale
     head_x = sh_x + lean * 1.5 * scale
 
+    # Garrison back-banner (sashimono) behind torso
+    if cfg.get("sashimono"):
+        sway = max(-4.0, min(4.0, pose.get("scarf_wave", 0.0) * 0.55 - lean * 2.5))
+        pole_bx = hip_x - 3
+        pole_by = hip_y
+        pole_tx = max(14.0, pole_bx + sway)
+        pole_ty = max(8.0, sh_y - 14)
+        flag_w = 7
+        flag_h = 12
+        fx0 = max(6.0, pole_tx - flag_w)
+        fy0 = max(8.0, pole_ty + 1)
+        c.line(pole_bx, pole_by, pole_tx, pole_ty, cfg["hilt_col"], 1)
+        c.set(pole_tx, pole_ty, cfg["band_col"])
+        c.poly([
+            (fx0, fy0),
+            (pole_tx - 1, fy0),
+            (pole_tx - 1, fy0 + flag_h),
+            (fx0, fy0 + flag_h),
+        ], cfg["banner_col"])
+        c.line(fx0, fy0 + 4, pole_tx - 1, fy0 + 4, cfg["banner_hi"], 2)
+        c.line(fx0, fy0 + 8, pole_tx - 1, fy0 + 8, cfg["banner_hi"], 1)
+        # Banner tie cord to pole
+        c.set(pole_tx - 1, fy0 + 1, cfg["band_col"])
+        c.set(pole_tx - 1, fy0 + flag_h - 1, cfg["band_col"])
+
     # Cape / Scarf behind body
     if cfg.get("cape"):
         wave = pose.get("scarf_wave", 0.0)
@@ -156,11 +181,48 @@ def draw_samurai_pose(cell_w, cell_h, cfg, pose):
         c.ellipse(head_x, head_y - 1.5, hr + 1.5, hr * 0.9, cfg["armor_col"])
         # Menpo mask
         c.rect(head_x - 1, head_y + 0.5, 4, 3, cfg["mask_col"])
-        # Horns
-        c.line(head_x + 1, head_y - hr, head_x + 4, head_y - hr - 5, cfg["horn_col"], 1)
-        c.line(head_x - 1, head_y - hr, head_x - 3, head_y - hr - 4, cfg["horn_col"], 1)
+        if cfg.get("crest") == "kuwagata":
+            # Grand swept golden crescent horns + crimson-gold maedate gem
+            gold_dark = rgba("#d4af37")
+            gold_hi = rgba("#ffd97d")
+            base_y = head_y - hr + 0.5
+            c.line(head_x + 1, base_y, head_x + 5.5, base_y - 3.5, gold_dark, 2)
+            c.line(head_x + 5.5, base_y - 3.5, head_x + 8.5, base_y - 9.0, gold_hi, 1)
+            c.line(head_x + 2, base_y - 0.5, head_x + 5.5, base_y - 4.0, gold_hi, 1)
+            c.line(head_x - 1, base_y, head_x - 5.5, base_y - 3.5, gold_dark, 2)
+            c.line(head_x - 5.5, base_y - 3.5, head_x - 8.5, base_y - 9.0, gold_hi, 1)
+            c.line(head_x - 2, base_y - 0.5, head_x - 5.5, base_y - 4.0, gold_hi, 1)
+            c.rect(head_x - 1, head_y - hr - 1, 2, 2, rgba("#ff334b"))
+            c.set(head_x - 1, head_y - hr - 1, gold_hi)
+        else:
+            # Horns
+            c.line(head_x + 1, head_y - hr, head_x + 4, head_y - hr - 5, cfg["horn_col"], 1)
+            c.line(head_x - 1, head_y - hr, head_x - 3, head_y - hr - 4, cfg["horn_col"], 1)
         if cfg.get("eye_col"):
             c.set(head_x + 2, head_y, cfg["eye_col"])
+    elif head_style == "jingasa":
+        # Dark shikoro neck-guard flaps & muted iron face guard (no glowing eyes)
+        c.poly([
+            (head_x - 5.5 * scale, head_y),
+            (head_x + 5.5 * scale, head_y),
+            (head_x + 4.8 * scale, head_y + 4.2),
+            (head_x - 4.8 * scale, head_y + 4.2),
+        ], cfg["pants_dark"])
+        c.rect(head_x - 2, head_y + 0.5, 5, 3, cfg["mask_col"])
+        c.line(head_x - 2, head_y - 0.5, head_x + 3, head_y - 0.5, rgba("#161920"), 1)
+        # Wide, sloped dome-bell iron war hat (ashigaru jingasa)
+        c.poly([
+            (head_x - 9.5 * scale, head_y - 0.5),
+            (head_x - 6.5 * scale, head_y - 3.6 * scale),
+            (head_x - 3.0 * scale, head_y - 5.2 * scale),
+            (head_x + 3.0 * scale, head_y - 5.2 * scale),
+            (head_x + 6.5 * scale, head_y - 3.6 * scale),
+            (head_x + 9.5 * scale, head_y - 0.5),
+        ], cfg["armor_col"])
+        c.ellipse(head_x + 0.5 * scale, head_y - 3.4 * scale, 4.6 * scale, 1.8 * scale, cfg["armor_hi"])
+        c.line(head_x - 8.2 * scale, head_y - 1.5, head_x + 8.2 * scale, head_y - 1.5, cfg["band_col"], 1)
+        c.line(head_x - 9.0 * scale, head_y - 0.5, head_x + 9.0 * scale, head_y - 0.5, cfg["armor_hi"], 1)
+        c.rect(head_x - 1, head_y - 5.6 * scale, 2, 1, cfg["band_col"])
     elif head_style == "fox":
         c.circle(head_x, head_y - 0.5, hr + 0.6, cfg["hair_col"])
         c.poly([(head_x, head_y - 2), (head_x + 4, head_y), (head_x + 1, head_y + 3)], rgba("#f2ece4"))
@@ -200,10 +262,18 @@ def draw_samurai_pose(cell_w, cell_h, cfg, pose):
                     cfg["blade_col"], cfg["edge_col"], cfg["tsuba_col"], cfg["hilt_col"], 1.3)
     elif weapon == "kanabo":
         rad = math.radians(sword_ang)
-        tip_x = arm_x + math.cos(rad) * sword_len
-        tip_y = arm_y + math.sin(rad) * sword_len
+        cos_a, sin_a = math.cos(rad), math.sin(rad)
+        tip_x = arm_x + cos_a * sword_len
+        tip_y = arm_y + sin_a * sword_len
         c.line(arm_x, arm_y, tip_x, tip_y, cfg["hilt_col"], 2)
-        c.line(arm_x + math.cos(rad) * 5, arm_y + math.sin(rad) * 5, tip_x, tip_y, cfg["blade_col"], 4)
+        c.line(arm_x + cos_a * 5, arm_y + sin_a * 5, tip_x, tip_y, cfg["blade_col"], 4)
+        # Metallic stud highlights along the club head
+        perp_x, perp_y = -sin_a, cos_a
+        for i, frac in enumerate((0.38, 0.56, 0.74, 0.90)):
+            sx = arm_x + cos_a * (sword_len * frac)
+            sy = arm_y + sin_a * (sword_len * frac)
+            side = 1.6 if (i % 2 == 0) else -1.6
+            c.set(sx + perp_x * side, sy + perp_y * side, cfg["edge_col"])
     elif weapon == "bow":
         # Vertical bow curve + arrow
         bx = arm_x + 3
@@ -693,8 +763,8 @@ def generate_all_sprites(sprites_dir: str):
     build_sheet(64, 48, 6, enemy_poses((255, 180, 70, 200), (255, 255, 255, 230), is_ranged=True), gunner_cfg) \
         .save_png(f"{sprites_dir}/enemy_gunner.png")
 
-    # 6. Enemy Armored Brute - 80x64
-    brute_cfg = {
+    # Base dark-kabuto template for armored bosses (decoupled from enemy_brute)
+    heavy_boss_base_cfg = {
         "scale": 1.24, "bulk": 1.38, "pauldrons": True, "scabbard": False,
         "torso_col": rgba("#2e262b"), "torso_hi": rgba("#4d3f47"),
         "armor_col": rgba("#453d47"), "armor_hi": rgba("#6e6573"),
@@ -706,7 +776,22 @@ def generate_all_sprites(sprites_dir: str):
         "blade_col": rgba("#565c6b"), "edge_col": rgba("#9ea7b8"),
         "tsuba_col": rgba("#c9b071"), "hilt_col": rgba("#3d2a20"),
     }
-    build_sheet(80, 64, 6, enemy_poses((255, 75, 85, 225), (255, 220, 170, 255), is_brute=True), brute_cfg) \
+
+    # 6. Enemy Armored Brute (Heavy Garrison Guard) - 80x64
+    brute_cfg = {
+        "scale": 1.18, "bulk": 1.35, "pauldrons": True, "sashimono": True, "scabbard": False,
+        "torso_col": rgba("#252e3a"), "torso_hi": rgba("#3b495c"),
+        "armor_col": rgba("#4d5a68"), "armor_hi": rgba("#8091a3"),
+        "band_col": rgba("#c4954a"), "obi_col": rgba("#8a6432"),
+        "banner_col": rgba("#384654"), "banner_hi": rgba("#c4954a"),
+        "pants_col": rgba("#1c222b"), "pants_dark": rgba("#12161d"),
+        "boot_col": rgba("#2a231e"), "skin_col": rgba("#c99770"),
+        "hair_col": rgba("#17141a"), "mask_col": rgba("#313b47"),
+        "head_style": "jingasa", "weapon": "kanabo", "sword_len": 20.0,
+        "blade_col": rgba("#565c6b"), "edge_col": rgba("#9ea7b8"),
+        "tsuba_col": rgba("#c4954a"), "hilt_col": rgba("#3d2a20"),
+    }
+    build_sheet(80, 64, 6, enemy_poses((215, 165, 85, 220), (245, 235, 200, 250), is_brute=True), brute_cfg) \
         .save_png(f"{sprites_dir}/enemy_brute.png")
 
     # 7. Enemy Dual-Blade Assassin - 64x48
@@ -725,7 +810,7 @@ def generate_all_sprites(sprites_dir: str):
         .save_png(f"{sprites_dir}/enemy_assassin.png")
 
     # 8. 5 Distinct Bosses (80x64)
-    goro_cfg = dict(brute_cfg, scale=1.22, bulk=1.35, head_style="thug",
+    goro_cfg = dict(heavy_boss_base_cfg, scale=1.22, bulk=1.35, head_style="thug",
                     torso_col=rgba("#b8825c"), torso_hi=rgba("#cfa07a"),
                     band_col=rgba("#c92434"), blade_col=rgba("#707a8a"), weapon="kanabo", sword_len=21.0)
     build_sheet(80, 64, 6, enemy_poses((255, 110, 60, 230), (255, 240, 200, 255), is_brute=True), goro_cfg) \
@@ -746,7 +831,7 @@ def generate_all_sprites(sprites_dir: str):
     build_sheet(80, 64, 6, enemy_poses((185, 225, 255, 235), (255, 255, 255, 255)), daichi_cfg) \
         .save_png(f"{sprites_dir}/boss_daichi.png")
 
-    tetsuo_cfg = dict(brute_cfg, scale=1.28, bulk=1.4, cape=True,
+    tetsuo_cfg = dict(heavy_boss_base_cfg, scale=1.28, bulk=1.4, cape=True,
                       cape_col=rgba("#7a1622"), cape_dark=rgba("#450b12"),
                       torso_col=rgba("#6e1824"), torso_hi=rgba("#9c2737"),
                       armor_col=rgba("#821d2b"), armor_hi=rgba("#b53143"),
@@ -754,7 +839,8 @@ def generate_all_sprites(sprites_dir: str):
     build_sheet(80, 64, 6, enemy_poses((255, 80, 60, 235), (255, 235, 180, 255), is_brute=True), tetsuo_cfg) \
         .save_png(f"{sprites_dir}/boss_tetsuo.png")
 
-    kurogane_cfg = dict(brute_cfg, scale=1.25, bulk=1.28, cape=True, pauldrons=True,
+    kurogane_cfg = dict(heavy_boss_base_cfg, scale=1.28, bulk=1.28, cape=True, pauldrons=True,
+                        crest="kuwagata",
                         cape_col=rgba("#a61728"), cape_dark=rgba("#520a14"),
                         torso_col=rgba("#181524"), torso_hi=rgba("#2d2642"),
                         armor_col=rgba("#221c30"), armor_hi=rgba("#d4af37"),
@@ -779,7 +865,7 @@ def generate_all_sprites(sprites_dir: str):
     build_sheet(80, 64, 6, enemy_poses((110, 200, 255, 230), (255, 255, 255, 255)), jin_cfg) \
         .save_png(f"{sprites_dir}/boss_jin.png")
 
-    kuma_cfg = dict(brute_cfg, scale=1.32, bulk=1.45, cape=False,
+    kuma_cfg = dict(heavy_boss_base_cfg, scale=1.32, bulk=1.45, cape=False,
                     torso_col=rgba("#4d3826"), torso_hi=rgba("#705238"),
                     armor_col=rgba("#5c442c"), armor_hi=rgba("#c9b071"),
                     horn_col=rgba("#e6cfa1"), weapon="kanabo", sword_len=22.0)

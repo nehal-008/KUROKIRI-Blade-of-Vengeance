@@ -1455,7 +1455,7 @@ void GameplayState::renderHUD(Engine& engine, SDL_Renderer* renderer) const {
     }
 
     if (nearShrine_ && !chapter_.youngFlashback) {
-        font.drawText(renderer, "[B / T] BLACKSMITH ARMORY (SHOP)", VIRTUAL_WIDTH / 2, VIRTUAL_HEIGHT - 28,
+        font.drawText(renderer, "[B / T] SHRINE FORGE", VIRTUAL_WIDTH / 2, VIRTUAL_HEIGHT - 28,
                       {255, 220, 125, 255}, 1, TextAlign::Center);
     }
 

@@ -277,7 +277,16 @@ static void testKunaiRiposteShopAndReactiveEnemyAI() {
 
     PlayerProgression prog;
     prog.ryo = 500;
-    // Purchase & equip Tengu-Kiri (index 4, cost 320) + Kunai Pouch (index 5, cost 75)
+    // Locked Tengu-Kiri (needs Ch. 7 clear) & Kunai Pouch (needs KunaiThrow) must fail without spending Ryo
+    check(!ShopState::tryPurchaseOrEquip(4, prog) && prog.ryo == 500 &&
+              prog.equippedSword == SwordId::Murasame,
+          "Locked Tengu-Kiri must be rejected without spending Ryo");
+    check(!ShopState::tryPurchaseOrEquip(5, prog) && prog.ryo == 500 &&
+              prog.kunaiLevel == 0,
+          "Locked Kunai Pouch must be rejected without spending Ryo");
+    // Unlock progression, then purchase & equip Tengu-Kiri (index 4, cost 320) + Kunai Pouch (index 5, cost 75)
+    prog.highestChapterIndex = 9;
+    prog.learnMove(CombatMoveBit::KunaiThrow);
     check(ShopState::tryPurchaseOrEquip(4, prog), "Should buy and equip Tengu-Kiri");
     check(prog.equippedSword == SwordId::TenguKiri && prog.ryo == 180, "Tengu-Kiri should deduct 320 Ryo");
     check(ShopState::tryPurchaseOrEquip(5, prog), "Should buy Kunai Pouch upgrade");
@@ -1779,6 +1788,7 @@ static void testRestartFlagsShopRefillShrineAndChapterSelect() {
         Engine engine;
         check(engine.init("Kurokiri Restart Flags Test", 480, 270, true), "Init engine");
         engine.progression().ryo = 300;
+        engine.progression().learnMove(CombatMoveBit::KunaiThrow);
         auto ch1 = std::make_unique<GameplayState>("data/chapters/ch1_alleys.json");
         GameplayState* ch1Ptr = ch1.get();
         engine.scenes().pushState(std::move(ch1));
@@ -2527,16 +2537,16 @@ static void testFocusMeterHealSpotlightAndIaijutsu() {
         check(sawBuffedHitbox, "Iaijutsu must emit buffed 46 dmg / 56 posture guard-breaking hitbox");
     }
 
-    // 3. Shop FOCUS VESSEL (+1) locked before Ch III (highestChapterIndex < 4)
+    // 3. Shop FOCUS VESSEL (+1) locked until Focus is awakened (focusUnlocked == true)
     {
         PlayerProgression prog;
         prog.ryo = 500;
-        prog.highestChapterIndex = 2; // Ch I
+        prog.focusUnlocked = false;
         check(!ShopState::tryPurchaseOrEquip(8, prog),
-              "FOCUS VESSEL must be locked before Chapter III (highestChapterIndex < 4)");
-        prog.highestChapterIndex = 4; // Ch III
+              "FOCUS VESSEL must be locked until Focus is unlocked");
+        prog.focusUnlocked = true;
         check(ShopState::tryPurchaseOrEquip(8, prog) && prog.maxFocusBlocks(false) == 3,
-              "FOCUS VESSEL must be purchasable in Chapter III+ and grant +1 max Focus block");
+              "FOCUS VESSEL must be purchasable once Focus is unlocked and grant +1 max Focus block");
     }
 
     // 4. Non-blocking Heal Spotlight triggers once when HP < 50% with >= 1 block, keeps inputs unlocked & timeScale > 0
@@ -2968,8 +2978,9 @@ static void testSaveSlotsAndDifficultyModes() {
               disk.lowestDifficultyPlayed == Difficulty::Ronin,
               "Switching difficulty must NOT write to disk until next auto-save event");
 
-        // Trigger Shop purchase auto-save (give enough Ryo, push ShopState, buy Kunai Pouch)
+        // Trigger Shop purchase auto-save (give enough Ryo, learn Kunai, push ShopState, buy Kunai Pouch)
         engine.progression().ryo = 500;
+        engine.progression().learnMove(CombatMoveBit::KunaiThrow);
         engine.scenes().pushState(std::make_unique<ShopState>());
         engine.scenes().applyPending(engine);
         for (int i = 0; i < 5; ++i) tap(GameAction::MenuDown); // item 5: Kunai Pouch
@@ -3013,6 +3024,138 @@ static void testSaveSlotsAndDifficultyModes() {
     }
 }
 
+static void testShrineForgeGatingAndPauseArmory() {
+    std::cout << "Running testShrineForgeGatingAndPauseArmory...\n";
+
+    // 1. Chapter-gated blade unlocks & save-compatibility
+    {
+        struct GateCase { int index; int reqChapter; const char* hint; };
+        const GateCase cases[] = {
+            {1, 3, "CLEAR CH. 1"},
+            {2, 5, "CLEAR CH. 3"},
+            {3, 7, "CLEAR CH. 5"},
+            {4, 9, "CLEAR CH. 7"},
+        };
+        for (const auto& tc : cases) {
+            PlayerProgression prog;
+            prog.ryo = 1000;
+            prog.highestChapterIndex = tc.reqChapter - 1;
+            ForgeItemView locked = ShopState::resolveItem(tc.index, prog);
+            check(!locked.unlocked && locked.name == "???" && locked.lockHint == tc.hint,
+                  "Blade must stay locked with matching chapter hint before clearing target chapter");
+            check(!ShopState::tryPurchaseOrEquip(tc.index, prog) && prog.ryo == 1000 &&
+                      !prog.unlockedSwords[tc.index],
+                  "tryPurchaseOrEquip must reject chapter-locked blade without spending Ryo");
+
+            prog.highestChapterIndex = tc.reqChapter;
+            ForgeItemView open = ShopState::resolveItem(tc.index, prog);
+            check(open.unlocked && open.name != "???" && !open.owned,
+                  "Blade must unlock once target chapter is cleared");
+            check(ShopState::equipOwnedSword(tc.index, prog) == false,
+                  "equipOwnedSword must refuse unbought blade");
+
+            // Existing save already owning blade stays unlocked regardless of highestChapterIndex
+            PlayerProgression legacy;
+            legacy.highestChapterIndex = 0;
+            legacy.unlockedSwords[tc.index] = true;
+            ForgeItemView owned = ShopState::resolveItem(tc.index, legacy);
+            check(owned.unlocked && owned.owned, "Pre-owned blade must remain unlocked and owned");
+            check(ShopState::equipOwnedSword(tc.index, legacy) &&
+                      legacy.equippedSword == static_cast<SwordId>(tc.index),
+                  "equipOwnedSword must equip owned blade");
+        }
+    }
+
+    // 2. Kunai Pouch, Focus Vessel & Supply Refill gating
+    {
+        PlayerProgression prog;
+        prog.ryo = 500;
+        ForgeItemView kunaiLocked = ShopState::resolveItem(5, prog);
+        ForgeItemView focusLocked = ShopState::resolveItem(8, prog);
+        ForgeItemView refillLocked = ShopState::resolveItem(9, prog);
+        check(!kunaiLocked.unlocked && kunaiLocked.lockHint == "LEARN KUNAI",
+              "Kunai Pouch must be locked until KunaiThrow is learned");
+        check(!focusLocked.unlocked && focusLocked.lockHint == "AWAKEN FOCUS",
+              "Focus Vessel must be locked until focusUnlocked is true");
+        check(!refillLocked.unlocked && refillLocked.lockHint == "LEARN KUNAI OR FOCUS",
+              "Supply Refill must be locked when neither Kunai nor Focus is unlocked");
+        check(!ShopState::tryPurchaseOrEquip(5, prog) && !ShopState::tryPurchaseOrEquip(8, prog) &&
+                  !ShopState::tryPurchaseOrEquip(9, prog) && prog.ryo == 500,
+              "Locked upgrades and refill must reject purchases without spending Ryo");
+
+        prog.learnMove(CombatMoveBit::KunaiThrow);
+        check(ShopState::resolveItem(5, prog).unlocked, "Kunai Pouch must unlock with KunaiThrow");
+        check(!ShopState::resolveItem(8, prog).unlocked, "Focus Vessel must stay locked without Focus");
+        ForgeItemView refillKunai = ShopState::resolveItem(9, prog);
+        check(refillKunai.unlocked && refillKunai.cardSublabel == "REFILL KUNAI",
+              "Supply Refill must unlock for Kunai only with dynamic text");
+
+        PlayerProgression focusOnly;
+        focusOnly.focusUnlocked = true;
+        check(!ShopState::resolveItem(5, focusOnly).unlocked, "Kunai Pouch must stay locked without Kunai");
+        check(ShopState::resolveItem(8, focusOnly).unlocked, "Focus Vessel must unlock with Focus");
+        ForgeItemView refillFocus = ShopState::resolveItem(9, focusOnly);
+        check(refillFocus.unlocked && refillFocus.cardSublabel == "REFILL FOCUS",
+              "Supply Refill must unlock for Focus only with dynamic text");
+
+        prog.focusUnlocked = true;
+        ForgeItemView refillBoth = ShopState::resolveItem(9, prog);
+        check(refillBoth.unlocked && refillBoth.cardSublabel == "KUNAI & FOCUS",
+              "Supply Refill must mention Kunai & Focus when both are unlocked");
+    }
+
+    // 3. PauseState index 1 opens inline Armory (equip-only, never buys)
+    {
+        Engine engine;
+        check(engine.init("Kurokiri Pause Armory Test", 480, 270, true), "Init engine");
+        engine.progression().ryo = 500;
+        engine.progression().highestChapterIndex = 3; // Kurogane-Bane unlocked, unbought
+        engine.progression().equippedSword = SwordId::Murasame;
+
+        auto pausePtrOwner = std::make_unique<PauseState>();
+        PauseState* pause = pausePtrOwner.get();
+        engine.scenes().pushState(std::move(pausePtrOwner));
+        engine.scenes().applyPending(engine);
+
+        auto tap = [&](GameAction a) {
+            engine.input().setVirtualAction(a, true);
+            engine.stepFrame(FIXED_DT);
+            engine.input().setVirtualAction(a, false);
+            engine.stepFrame(FIXED_DT);
+        };
+
+        tap(GameAction::MenuDown); // index 1: ARMORY
+        check(pause->selectedIndex() == 1, "MenuDown once must select ARMORY at index 1");
+        tap(GameAction::Confirm);
+        check(engine.scenes().depth() == 1 && pause->inArmory(),
+              "Confirming ARMORY must open inline sub-screen without pushing ShopState");
+
+        // Move to Kurogane-Bane (index 1, unlocked but unbought) -> Confirm must NOT purchase
+        tap(GameAction::MenuDown);
+        tap(GameAction::Confirm);
+        check(!engine.progression().unlockedSwords[1] &&
+                  engine.progression().ryo == 500 &&
+                  engine.progression().equippedSword == SwordId::Murasame,
+              "Pause Armory must refuse to purchase unbought blades even with sufficient Ryo");
+
+        // Grant ownership -> Confirm must equip without spending Ryo & queue SyncProgression | AutoSave
+        engine.progression().unlockedSwords[1] = true;
+        (void)engine.scenes().consumePendingRestartFlags();
+        tap(GameAction::Confirm);
+        PendingRestartFlag flags = engine.scenes().consumePendingRestartFlags();
+        check(engine.progression().equippedSword == SwordId::KuroganeBane &&
+                  engine.progression().ryo == 500 &&
+                  hasFlag(flags, PendingRestartFlag::SyncProgression) &&
+                  hasFlag(flags, PendingRestartFlag::AutoSave),
+              "Pause Armory must equip owned blade free of charge and queue SyncProgression | AutoSave");
+
+        // Cancel returns to Pause main menu without popping PauseState
+        tap(GameAction::Cancel);
+        check(engine.scenes().depth() == 1 && !pause->inArmory(),
+              "Cancel inside Armory must return to Pause main menu without popping PauseState");
+    }
+}
+
 int main(int argc, char* argv[]) {
     (void)argc;
     (void)argv;
@@ -3037,6 +3180,7 @@ int main(int argc, char* argv[]) {
     testFocusMeterHealSpotlightAndIaijutsu();
     testTutOutroFocusDialogueAndPostDodgeAutoTurn();
     testSaveSlotsAndDifficultyModes();
+    testShrineForgeGatingAndPauseArmory();
     testEngineHeadlessCampaignBoot();
     std::cout << "\nALL KUROKIRI CORE & CAMPAIGN TESTS PASSED!\n";
     return 0;

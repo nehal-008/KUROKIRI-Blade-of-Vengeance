@@ -9,6 +9,7 @@ sys.path.insert(0, SCRIPT_DIR)
 
 from pixel_core import generate_font_atlas
 from gen_sprites import generate_all_sprites
+from gen_shop_art import generate_shop_art
 from gen_world_art import generate_tileset, generate_theme_backgrounds
 from gen_audio import generate_bgm, generate_sfx
 
@@ -30,6 +31,9 @@ def main():
 
     print("Generating pixel-art spritesheets, effects, and portraits...")
     generate_all_sprites(os.path.join(assets, "sprites"))
+
+    print("Generating Shrine Forge and Armory UI art...")
+    generate_shop_art(os.path.join(assets, "sprites"))
 
     print("Generating tileset and parallax backgrounds...")
     generate_tileset(os.path.join(assets, "tiles", "tileset_master.png"))
